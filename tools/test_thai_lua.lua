@@ -1,0 +1,134 @@
+-- End-to-end LuaJIT verification tests for PoB2 Thai Edition (with REAL Official PoE2 Thai data!)
+
+package.path = "src/?.lua;" .. package.path
+
+-- Minimal host stubs matching SimpleGraphic's runtime environment
+local altHeld = false
+function IsKeyDown(key)
+	if key == "ALT" then
+		return altHeld
+	end
+	return false
+end
+
+function PLoadModule(modName)
+	local ok, res = pcall(require, modName)
+	if not ok then
+		return res
+	end
+	return nil, res
+end
+
+local i18n = require("Modules/I18n")
+
+local function assertEq(actual, expected, label)
+	if actual ~= expected then
+		error(string.format("[FAIL] %s\n  expected: %q\n  actual:   %q", label, tostring(expected), tostring(actual)))
+	end
+end
+
+local function assertTrue(cond, label)
+	if not cond then
+		error("[FAIL] " .. label)
+	end
+end
+
+-- 1. Verify Official PoE2 Thai datasets loaded cleanly in LuaJIT
+local gsCount = 0
+for _ in pairs(i18n.game) do gsCount = gsCount + 1 end
+assertTrue(gsCount > 20000, "Official GameStrings loaded (>20k entries), got " .. gsCount)
+assertTrue(#i18n.statDynamic > 20000, "Official dynamic StatTemplates loaded (>20k), got " .. #i18n.statDynamic)
+
+-- Verify GGG <size:37>{...} markup was cleanly stripped
+assertEq(i18n.LookupGameThai("Fireball"), "บอลไฟ", "Official Fireball stripped of <size:37>{}")
+assertEq(i18n.LookupGameThai("Spark"), "ประกายสายฟ้า", "Official Spark stripped of <size:37>{}")
+
+-- 2. UI Translation + Color Escape Preservation + Trailing Colon
+assertEq(i18n.T("Options"), "ตั้งค่า", "UI button exact")
+assertEq(i18n.T("^7Options"), "^7ตั้งค่า", "UI button with color code")
+assertEq(i18n.T("^x50E050Update Ready"), "^x50E050พร้อมอัปเดต", "UI color-prefixed key")
+assertEq(i18n.T("Level:"), "เลเวล:", "UI trailing colon")
+assertEq(i18n.T("Total DPS:"), "DPS รวม:", "UI inferred colon")
+
+-- 3. Real Official PoE2 Dynamic Stat Translation (Forward EN -> TH)
+assertEq(i18n.TranslateTooltipLine("+58 to maximum Life"), "พลังชีวิตสูงสุด +58", "Official PoE2 maximum Life")
+assertEq(i18n.TranslateTooltipLine("^x8888FFAdds 12 to 24 Fire Damage"), "^x8888FFเสริมความเสียหาย ไฟ 12 ถึง 24", "Official PoE2 Fire Damage with color")
+assertEq(
+	i18n.TranslateTooltipLine("+25% to Cold Resistance ^8(Not supported in PoB yet)"),
+	"ค่าต้านทาน น้ำแข็ง +25% ^8(ยังไม่รองรับการคำนวณใน PoB)",
+	"Official PoE2 Cold Resistance with unsupported suffix"
+)
+assertEq(i18n.TranslateTooltipLine("Quality: +20%"), "คุณภาพ: +20%", "Key: Value tooltip line")
+
+-- 4. Alt-Peek English & TH/EN Language Toggle
+altHeld = true
+assertEq(i18n.GetDisplayStateKey(), "th:alt", "Alt-peek state key")
+assertEq(i18n.TranslateTooltipLine("+58 to maximum Life"), "+58 to maximum Life", "Alt-peek shows EN")
+altHeld = false
+assertEq(i18n.GetDisplayStateKey(), "th", "Normal Thai state key")
+assertEq(i18n.TranslateTooltipLine("+58 to maximum Life"), "พลังชีวิตสูงสุด +58", "Back to Thai after releasing Alt")
+
+i18n.ToggleLanguage()
+assertEq(i18n.IsThai(), false, "Toggle to EN")
+assertEq(i18n.T("Options"), "Options", "UI returns EN when lang=en")
+i18n.ToggleLanguage()
+assertEq(i18n.IsThai(), true, "Toggle back to TH")
+
+-- 5. Real Official PoE2 Thai Item Clipboard Reverse Parser (Ctrl+C from PoE2 Thai -> Canonical EN)
+local rubyRingTh = i18n.LookupGameThai("Ruby Ring") or "แหวนทับทิม"
+i18n.reverseNames[rubyRingTh] = "Ruby Ring"
+
+local thaiItem = table.concat({
+	"ชนิดไอเทม: แหวน",
+	"ระดับความหายาก: แรร์",
+	"วงแหวนแห่งพายุ",
+	rubyRingTh,
+	"--------",
+	"เงื่อนไข:",
+	"เลเวล: 42",
+	"--------",
+	"เลเวลไอเทม: 65",
+	"--------",
+	"มอบสกิล: เลเวล 14 บอลไฟ",
+	"--------",
+	"ค่าต้านทาน ไฟ +24% (ม็อดแฝง)",
+	"--------",
+	"พลังชีวิตสูงสุด +58",
+	"ค่าต้านทาน น้ำแข็ง +32%",
+	"เสริมความเสียหาย ไฟ 12 ถึง 24",
+	"เพิ่มความเร็วในการโจมตี 15%",
+	"--------",
+	"มีมลทิน",
+}, "\r\n")
+
+local enItem = i18n.TranslateThaiItemToEnglish(thaiItem)
+local expectedEn = table.concat({
+	"Item Class: Rings",
+	"Rarity: Rare",
+	"Thai Rare Item",
+	"Ruby Ring",
+	"--------",
+	"Requirements:",
+	"Level: 42",
+	"--------",
+	"Item Level: 65",
+	"--------",
+	"Grants Skill: Level 14 Fireball",
+	"--------",
+	"+24% to Fire Resistance (implicit)",
+	"--------",
+	"+58 to maximum Life",
+	"+32% to Cold Resistance",
+	"Adds 12 to 24 Fire Damage",
+	"15% increased Attack Speed",
+	"--------",
+	"Corrupted",
+}, "\n")
+
+assertEq(enItem, expectedEn, "Full real official PoE2 Thai Rare item reverse translation")
+
+-- 6. Non-Thai English item passes through completely untouched
+local plainEn = "Rarity: Normal\nRuby Ring\n--------\n+20% to Fire Resistance (implicit)"
+assertEq(i18n.TranslateThaiItemToEnglish(plainEn), plainEn, "English item passthrough")
+
+print(string.format("[PASS] All LuaJIT Thai tests passed! (GameStrings=%d, DynamicStats=%d)", gsCount, #i18n.statDynamic))

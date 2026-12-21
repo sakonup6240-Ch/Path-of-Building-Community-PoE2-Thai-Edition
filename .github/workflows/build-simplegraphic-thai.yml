@@ -1,0 +1,79 @@
+name: Build SimpleGraphic Thai DLL
+on:
+  workflow_dispatch:
+
+jobs:
+  build_dll:
+    strategy:
+      matrix:
+        include:
+          - platform: x64
+            os: windows-latest
+            triplet: x64-windows
+    runs-on: ${{ matrix.os }}
+    env:
+      VCPKG_DEFAULT_BINARY_CACHE: ${{ github.workspace }}/vcpkg-cache
+      VCPKG_BINARY_SOURCES: 'clear;files,${{ github.workspace }}/vcpkg-cache,readwrite'
+      VCPKG_DEFAULT_TRIPLET: ${{ matrix.triplet }}-release
+      VCPKG_TARGET_TRIPLET: ${{ matrix.triplet }}-release
+      VCPKG_INSTALLED_DIR: ${{ github.workspace }}/vcpkg_installed/
+      DEPS_DIR: ${{ github.workspace }}/vcpkg_installed/${{ matrix.triplet }}
+      INST_DIR: ${{ github.workspace }}/install-prefix
+      GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+    steps:
+      - name: Checkout SimpleGraphic Thai branch
+        uses: actions/checkout@v7
+        with:
+          ref: simplegraphic-thai
+          submodules: "recursive"
+
+      - name: Append short commit sha to CFG_VERSION_NUM in config.h
+        shell: powershell
+        run: |
+          $file = 'config.h'
+          $short=$(git rev-parse --short HEAD)
+          (Get-Content $file -Raw) -replace '(#define\s+CFG_VERSION_NUM\s+"[^"]*)(")', "`$1-$short`$2" | Set-Content $file
+
+      - name: Prepare cache directory
+        shell: powershell
+        run: "mkdir -Force ${{ env.VCPKG_DEFAULT_BINARY_CACHE }}"
+
+      - name: Cache vcpkg dependencies
+        uses: actions/cache@v6
+        with:
+          path: ${{ env.VCPKG_DEFAULT_BINARY_CACHE }}
+          key: vcpkg-${{ runner.os }}-${{ hashFiles('vcpkg.json', 'vcpkg-configuration.json') }}-${{ github.run_id }}
+          restore-keys: |
+            vcpkg-${{ runner.os }}-${{ hashFiles('vcpkg.json', 'vcpkg-configuration.json') }}-
+            vcpkg-${{ runner.os }}-
+
+      - name: Bootstrap vcpkg
+        shell: powershell
+        run: |
+          .\vcpkg\bootstrap-vcpkg.bat
+
+      - name: Obtain and run CMake
+        uses: threeal/cmake-action@v2.1.0
+        with:
+          source-dir: "."
+          build-dir: "build"
+          generator: "Visual Studio 18 2026"
+          options: CMAKE_TOOLCHAIN_FILE=vcpkg/scripts/buildsystems/vcpkg.cmake CMAKE_INSTALL_PREFIX=${{ env.INST_DIR }} VCPKG_INSTALLED_DIR=${{ env.VCPKG_INSTALLED_DIR }} VCPKG_TARGET_TRIPLET=${{ env.VCPKG_TARGET_TRIPLET }}
+          run-build: false
+
+      - name: Build DLL
+        run: "cmake --build build --config Release -t INSTALL"
+
+      - name: Archive SimpleGraphic Thai DLL
+        uses: actions/upload-artifact@v7
+        with:
+          name: SimpleGraphic-Thai-${{ matrix.triplet }}.dll
+          path: "${{ env.INST_DIR }}/SimpleGraphic.dll"
+
+      - name: Archive dependency DLLs
+        uses: actions/upload-artifact@v7
+        with:
+          name: SimpleGraphic-Thai-${{ matrix.triplet }}-deps.dll
+          path: |
+            ${{ env.INST_DIR }}/*.dll
+            !${{ env.INST_DIR }}/SimpleGraphic.dll

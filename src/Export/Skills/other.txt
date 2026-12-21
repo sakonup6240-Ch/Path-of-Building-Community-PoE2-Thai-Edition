@@ -1,0 +1,2804 @@
+-- Path of Building
+--
+-- Other active skills
+-- Skill data (c) Grinding Gear Games
+--
+return function(skills, mod, flag, skill)
+---@cast mod SkillModFunction
+#from tree
+#skill TriggeredAbyssalApparitionPlayer
+#set TriggeredAbyssalApparitionPlayer
+#flags auto
+#mods
+#skillEnd
+
+#from tree
+#skill AcidicConcoctionPlayer
+#set AcidicConcoctionPlayer
+#flags auto
+#mods
+#set AcidicConcoctionCloudPlayer
+#flags auto -projectile
+statMap = {
+	["poisonous_concoction_area_of_effect_+%_final_per_active_poison_consumed"] = {
+		mod("AreaOfEffect", "MORE", nil, 0, 0, { type = "Multiplier", actor = "enemy", var = "PoisonStacks" }),
+	},
+	["active_skill_base_secondary_area_of_effect_radius"] = {
+		skill("radius", nil),
+	},
+},
+#mods
+#set AcidicConcoctionCloudExplosionPlayer
+#flags auto -projectile
+#mods
+#skillEnd
+
+#from tree
+#skill AlignFatePlayer
+#set AlignFatePlayer
+#flags auto
+#mods
+#skillEnd
+
+#from tree
+#minionList AncestralSpiritTurtle AncestralSpiritHulk AncestralSpiritCaster AncestralSpiritWarhorn
+#skill AncestralSpiritsPlayer
+#set AncestralSpiritsPlayer
+#flags auto
+statMap = {
+	["minion_1%_damage_+%_per_X_player_strength"] = {
+		mod("MinionModifier", "LIST", { mod = mod("Damage", "INC", nil, 0, 0, { type = "PerStat", stat = "Str", actor = "parent" }) }),
+	},
+	["active_skill_minion_1%_attack_speed_+%_per_X_player_dexterity"] = {
+		mod("MinionModifier", "LIST", { mod = mod("Speed", "INC", nil, ModFlag.Attack, 0, { type = "PerStat", stat = "Dex", actor = "parent", div = 3 }) }),
+		div = 3,
+	},
+},
+#mods
+#skillEnd
+
+#skill AnimusExchangePlayer
+#set AnimusExchangePlayer
+#flags auto
+#mods
+#skillEnd
+
+#skill MetaAnimusSplintersPlayer
+#set MetaAnimusSplintersPlayer
+#flags auto
+#mods
+#skillEnd
+
+#skill SupportAnimusSplintersPlayer
+#skillEnd
+
+#from tree
+#skill ApocalypsePlayer
+#set ApocalypsePlayer
+#flags auto
+#mods
+#skillEnd
+
+#from tree
+#skill ApocalypseColdPlayer
+#set ApocalypseColdPlayer
+#flags auto
+#mods
+#skillEnd
+
+#from tree
+#skill ApocalypseFirePlayer
+#set ApocalypseFirePlayer
+#flags auto duration
+#mods
+#skillEnd
+
+#from tree
+#skill ApocalypseLightningPlayer
+#set ApocalypseLightningPlayer
+#flags auto
+#mods
+#set ApocalypseLightningFinalStrikePlayer
+#flags auto
+#mods
+#skillEnd
+
+#skill ArbitersReachWardPlayer
+#set ArbitersReachPlayer
+#mods
+#skillEnd
+
+#from tree
+#skill ArchonOfChayulaPlayer
+#set ArchonOfChayulaPlayer
+#flags auto
+#mods
+#skillEnd
+
+#from tree
+#skill ArchonOfChayulaTornadoPlayer
+#set ArchonOfChayulaTornadoPlayer
+#flags auto
+#mods
+#skillEnd
+
+#from item
+#minionList AzmerianSwarm
+#skill AzmerianSwarmPlayer
+#set AzmerianSwarmPlayer
+#flags auto
+statMap = {
+	["active_skill_minion_1%_attack_speed_+%_per_X_player_dexterity"] = {
+		mod("MinionModifier", "LIST", { mod = mod("Speed", "INC", nil, ModFlag.Attack, 0, { type = "PerStat", stat = "Dex", actor = "parent", div = 5 }) }),
+		div = 5,
+	},
+	["non_skill_base_physical_damage_%_to_convert_to_random_element"] = {
+		mod("MinionModifier", "LIST", { mod = mod("PhysicalDamageConvertToRandom", "BASE", nil) }),
+	},
+},
+#mods
+#skillEnd
+
+#from item
+#minionList AzmerianWolf
+#skill SummonAzmerianWolfPlayer
+#set SummonAzmerianWolfPlayer
+#flags auto
+#mods
+#skillEnd
+
+#from item
+#skill CommandPackleaderPlayer
+#set CommandPackleaderPlayer
+#flags auto
+#mods
+#skillEnd
+
+#skill BitterDeadPlayer
+#set BitterDeadPlayer
+#flags auto
+#mods
+#set BitterDeadExplosionPlayer
+#flags auto -duration
+#mods
+#set BitterDeadChillAuraPlayer
+#flags auto -duration
+#mods
+#set BitterDeadRuneAuraPlayer
+#flags auto -duration
+#mods
+#skillEnd
+
+#from tree
+#skill BleedingConcoctionPlayer
+#set BleedingConcoctionPlayer
+#flags auto
+#mods
+#skillEnd
+
+#from tree
+#skill BloodBoilPlayer
+#set BloodBoilPlayer
+#flags auto
+#mods
+#skillEnd
+
+#from item
+#skill MeleeBowPlayer
+#set MeleeBowPlayer
+#flags auto
+#mods
+#skillEnd
+
+#skill SupportBreachlordsAmalgam
+#set SupportBreachlordsAmalgam
+#mods
+#skillEnd
+
+#skill SupportBreachlordsRift
+#set SupportBreachlordsRift
+statMap = {
+	["fully_broken_armour_and_sundered_armour_you_inflict_also_applies_to_cold_and_lightning_damage"] = {
+		flag("ArmourBreakColdDamageTaken", { type = "GlobalEffect", effectType = "Buff", effectName = "Breachlords Rift" }),
+		flag("ArmourBreakLightningDamageTaken", { type = "GlobalEffect", effectType = "Buff", effectName = "Breachlords Rift" }),
+	},
+	["support_break_%_armour_on_freeze_or_electrocute"] = {
+		flag("Condition:CanArmourBreak", { type = "GlobalEffect", effectType = "Buff", effectName = "Breachlords Rift" }, { type = "ActorCondition", actor = "enemy", varList = { "Frozen", "Electrocuted" } }),
+	},
+},
+#mods
+#skillEnd
+
+#from item
+#skill ExplodingPoisonToadPlayer
+#set ExplodingPoisonToadPlayer
+#flags auto
+#mods
+#skillEnd
+
+#from tree
+#skill MetaDeadeyeMarksPlayer
+#set MetaDeadeyeMarksPlayer
+#flags auto
+#mods
+#skillEnd
+
+#from tree
+#skill SupportMetaDeadeyeMarksPlayer
+#set SupportMetaDeadeyeMarksPlayer
+#mods
+#skillEnd
+
+#from item
+#skill MetaCastOnCharmUsePlayer
+#set MetaCastOnCharmUsePlayer
+#flags auto
+#mods
+#skillEnd
+
+#from item
+#skill SupportMetaCastOnCharmUsePlayer
+#set SupportMetaCastOnCharmUsePlayer
+#mods
+#skillEnd
+
+#skill SupportCathasBrilliance
+#set SupportCathasBrilliance
+#mods
+#skillEnd
+
+#from item
+#skill ChaosSpearTriggerChaosSurgePlayer
+#set ChaosSpearTriggerChaosSurgePlayer
+#flags auto -duration
+#mods
+#skillEnd
+
+#skill ConductiveRunesPlayer
+#set ConductiveRunesPlayer
+#flags auto
+#mods
+#set ConductiveRunesExplosionPlayer
+#flags auto
+#mods
+#skillEnd
+
+#from item
+#skill MeleeCrossbowPlayer
+#set MeleeCrossbowPlayer
+#flags auto
+#mods
+#skillEnd
+
+#from item
+#skill UnloadAmmoPlayer
+#set UnloadAmmoPlayer
+#flags auto
+#mods
+#skillEnd
+
+#from item
+#skill CrushingFearPlayer
+#set CrushingFearPlayer
+#flags auto
+#mods
+#set CrushingFearNovaPlayer
+#flags auto
+#mods
+#skillEnd
+
+#skill SupportConcussiveRunesPlayer
+#set SupportConcussiveRunesPlayer
+#mods
+#skillEnd
+
+#from tree
+#skill DemonFormPlayer
+#set DemonFormPlayer
+#flags auto
+statMap = {
+	["demon_form_spell_damage_+%_final_per_stack"] = {
+		mod("Damage", "MORE", nil, 0, KeywordFlag.Spell, { type = "Condition", var = "DemonForm" }, { type = "GlobalEffect", effectType = "Buff", effectName = "Demon Form"}, { type = "Multiplier", var = "DemonFlameStacks", limitVar = "DemonFlameMaximum" } ),
+	},
+	["demon_form_grants_cast_speed_+%"] = {
+		mod("Speed", "INC", nil, ModFlag.Cast, 0, { type = "Condition", var = "DemonForm" }, { type = "GlobalEffect", effectType = "Buff", effectName = "Demon Form" } ),
+	},
+	["demon_form_life_loss_per_minute_per_stack"] = {
+		mod("LifeDegen", "BASE", nil, 0, 0, { type = "Condition", var = "DemonForm" }, { type = "GlobalEffect", effectType = "Buff", effectName = "Demon Form" }, { type = "Multiplier", var = "DemonFlameStacks", limitVar = "DemonFlameMaximum" } ),
+		div = 60,
+	},
+#baseMod flag("Condition:Shapeshifted", { type = "GlobalEffect", effectType = "Buff" }, { type = "Condition", var = "DemonForm" })
+},
+#mods
+#skillEnd
+
+#skill DetonateLivingPlayer
+#set DetonateLivingPlayer
+#flags auto
+#mods
+#set DetonateLivingExplodePlayer
+#flags auto
+#baseMod skill("explodeCorpse", true)
+#mods
+#skillEnd
+
+#from tree
+#skill ElementalExpressionTriggeredPlayer
+#set ElementalExpressionTriggeredPlayer
+#flags auto
+#mods
+#set ElementalExpressionFirePlayer
+#flags auto
+#mods
+#set ElementalExpressionColdPlayer
+#flags auto
+#mods
+#set ElementalExpressionLightningPlayer
+#flags auto
+#mods
+#skillEnd
+
+#from tree
+#skill ElementalStormPlayer
+#set ElementalStormPlayer
+#flags auto
+statMap = {
+	["tornado_base_damage_interval_ms"] = {
+		skill("hitTimeOverride", nil),
+		div = 1000,
+	},
+},
+#mods
+#set ElementalStormFirePlayer
+#flags auto
+statMap = {
+	["tornado_base_damage_interval_ms"] = {
+		skill("hitTimeOverride", nil),
+		div = 1000,
+	},
+},
+#mods
+#set ElementalStormLightningPlayer
+#flags auto
+statMap = {
+	["tornado_base_damage_interval_ms"] = {
+		skill("hitTimeOverride", nil),
+		div = 1000,
+	},
+},
+#mods
+#set ElementalStormColdPlayer
+#flags auto
+statMap = {
+	["tornado_base_damage_interval_ms"] = {
+		skill("hitTimeOverride", nil),
+		div = 1000,
+	},
+},
+#mods
+#skillEnd
+
+#from tree
+#skill AmazonTriggerElementalSurgePlayer
+#set AmazonTriggerColdSurgePlayer
+#flags auto -duration
+#mods
+#set AmazonTriggerFireSurgePlayer
+#flags auto -duration
+#mods
+#set AmazonTriggerLightningSurgePlayer
+#flags auto -duration
+#mods
+#skillEnd
+
+#from tree
+#skill EncaseInJadePlayer
+#set EncaseInJadePlayer
+#flags auto
+#mods
+#skillEnd
+
+#skill SupportEshsProwess
+#set SupportEshsProwess
+#mods
+#skillEnd
+
+#skill EternalMarchPlayer
+#set EternalMarchPlayer
+#flags auto
+#mods
+#skillEnd
+
+#from tree
+#skill ExplosiveConcoctionPlayer
+#set ExplosiveConcoctionPlayer
+#flags auto duration
+#mods
+#skillEnd
+
+#skill ExplosiveTransmutationPlayer
+#set ExplosiveTransmutationPlayer
+#flags auto
+#mods
+#skillEnd
+
+#skill TriggeredExplosiveTransmutationExplosionPlayer
+#set ExplosiveTransmutationPhysicalPlayer
+#flags auto
+#mods
+#set ExplosiveTransmutationColdPlayer
+#flags auto
+#mods
+#set ExplosiveTransmutationFirePlayer
+#flags auto
+#mods
+#set ExplosiveTransmutationLightningPlayer
+#flags auto
+#mods
+#set ExplosiveTransmutationChaosPlayer
+#flags auto
+#mods
+#skillEnd
+
+#from tree
+#skill MetaCastFireSpellOnHitPlayer
+#set MetaCastFireSpellOnHitPlayer
+#flags auto
+#mods
+#skillEnd
+
+#from tree
+#skill SupportMetaCastFireSpellOnHitPlayer
+#set SupportMetaCastFireSpellOnHitPlayer
+#flags auto
+#mods
+#skillEnd
+
+#skill SupportFistOfKalguurPlayer
+#set SupportFistOfKalguurPlayer
+#mods
+#skillEnd
+
+#skill TriggeredFistOfKalguurPlayer
+#set TriggeredFistOfKalguurPlayer
+#flags auto
+#mods
+#skillEnd
+
+#skill FragmentsOfThePastPlayer
+#set FragmentsOfThePastPlayer
+#flags auto
+#mods
+#skillEnd
+
+#skill FragmentsOfThePastFragmentPlayer
+#set FragmentsOfThePastFragmentPlayer
+#flags auto
+#mods
+#skillEnd
+
+#skill FrostflameNovaPlayer
+#set FrostflameNovaPlayer
+#flags auto
+#mods
+#set FrostflameNovaColdHitPlayer
+#flags auto
+#mods
+#skillEnd
+
+#from tree
+#skill FulminatingConcoctionPlayer
+#set FulminatingConcoctionPlayer
+#flags auto duration
+#mods
+#skillEnd
+
+#from item
+#skill FuturePastPlayer
+#set FuturePastPlayer
+#flags auto
+#mods
+#skillEnd
+
+#from item
+#skill GelidPalmPlayer
+#set GelidPalmPlayer
+#flags auto
+#mods
+#set GelidPalmBoltPlayer
+#flags auto
+#mods
+#skillEnd
+
+#from item
+#skill MeleeGrenadeLauncherPlayer
+#set MeleeGrenadeLauncherPlayer
+#flags auto
+#mods
+#skillEnd
+
+#skill GrimPillarsPlayer
+#set GrimPillarsPlayer
+#flags auto
+#mods
+#set GrimPillarsExplodePlayer
+#flags auto
+#mods
+#skillEnd
+
+#from item
+#skill HarbingerOfMadnessPlayer
+#set HarbingerOfMadnessPlayer
+#flags auto
+statMap = {
+	["harbinger_of_madness_damage_+%_final_per_power_of_source_enemy"] = {
+		mod("Damage", "MORE", nil, 0, 0, { type = "Multiplier", var = "EnemyPower"}),
+	},
+},
+#mods
+#skillEnd
+
+#from item
+#skill UniqueAtziriHeraldPlayer
+#set UniqueAtziriHeraldPlayer
+#flags auto
+#mods
+#set UniqueAtziriHeraldExplosionPlayer
+#flags auto
+#mods
+#skillEnd
+
+#skill SupportHerDeclarationPlayer
+#set SupportHerDeclarationPlayer
+#mods
+#skillEnd
+
+#skill SupportHealingRunesPlayer
+#set SupportHealingRunesPlayer
+#mods
+#skillEnd
+
+#from tree
+#skill HollowFocusPlayer
+#set HollowFocusPlayer
+#flags auto
+#mods
+#set HollowFocusNovaPlayer
+#flags auto
+#mods
+#skillEnd
+
+#from tree
+#skill MetaHollowFormPlayer
+#set MetaHollowFormPlayer
+#flags auto
+#mods
+#skillEnd
+
+#from tree
+#skill SupportHollowFormPlayer
+#set SupportHollowFormPlayer
+statMap = {
+	["mantra_of_illusions_triggered_skill_attack_speed_+%_final"] = {
+		mod("Speed", "MORE", nil, ModFlag.Attack),
+	},
+	["mantra_of_illusions_triggered_skill_damage_+%_final"] = {
+		mod("Damage", "MORE", nil),
+	},
+},
+#mods
+#skillEnd
+
+#from tree
+#skill HollowResonancePlayer
+#set HollowResonancePlayer
+#flags auto
+#mods
+#skillEnd
+
+#skill HollowShellPlayer
+#set HollowShellPlayer
+#flags auto
+#mods
+#skillEnd
+
+#from tree
+#skill InevitableAgonyPlayer
+#set InevitableAgonyPlayer
+#flags auto
+#baseMod skill("debuff", true)
+#mods
+#skillEnd
+
+#from tree
+#skill IntoTheBreachPlayer
+#set IntoTheBreachPlayer
+#flags auto
+#mods
+#skillEnd
+
+#from tree
+#minionList BeetleMinion
+#skill CorpseBeetlesPlayer
+#set CorpseBeetlesPlayer
+#flags auto
+#mods
+#skillEnd
+
+#from tree
+#skill CommandCorpseBeetleExplodePlayer
+#set CommandCorpseBeetleExplodePlayer
+#flags auto
+#mods
+#skillEnd
+
+#from tree
+#minionList SandDjinn
+#skill SummonSandDjinnPlayer
+#set SummonSandDjinnPlayer
+#flags auto
+#mods
+#skillEnd
+
+#from tree
+#skill CommandSandDjinnKnifeThrowPlayer
+#set CommandSandDjinnKnifeThrowPlayer
+#flags auto
+#mods
+#skillEnd
+
+#skill LeylinesPlayer
+#set LeylinesPlayer
+statMap = {
+	["skill_leylines_ward_degeneration_per_minute"] = {
+		mod("WardDegen", "BASE", nil, 0, 0, { type = "GlobalEffect", effectType = "Buff" }, { type = "Condition", var = "OnLeyline" }),
+		div = 60,
+	},
+	["skill_leylines_spell_damage_+%_final"] = {
+		mod("Damage", "MORE", nil, ModFlag.Spell, 0, { type = "GlobalEffect", effectType = "Buff" }, { type = "Condition", var = "OnLeyline" }),
+	},
+},
+#mods
+#skillEnd
+
+#from tree
+#skill LifeRemnantsPlayer
+#set LifeRemnantsPlayer
+#flags auto
+#mods
+#skillEnd
+
+#from item
+#skill Melee1HMacePlayer
+#set Melee1HMacePlayer
+#flags auto
+#mods
+#skillEnd
+
+#from item
+#skill Melee2HMacePlayer
+#set Melee2HMacePlayer
+#flags auto
+#mods
+#skillEnd
+
+#from item
+#skill MeleeMaceMacePlayer
+#set MeleeMaceMacePlayer
+#flags auto
+#mods
+#skillEnd
+
+#from tree
+#minionList ManifestWeapon
+#skill ManifestWeaponPlayer
+minionHasItemSet = true,
+minionUses = {
+	["Weapon 1"] = true,
+},
+#set ManifestWeaponPlayer
+#flags auto
+statMap = {
+	["minion_1%_damage_+%_per_X_player_strength"] = {
+		mod("MinionModifier", "LIST", { mod = mod("Damage", "INC", nil, 0, 0, { type = "PerStat", stat = "Str", actor = "parent" }) }),
+	},
+	["active_skill_minion_1%_attack_speed_+%_per_X_player_dexterity"] = {
+		mod("MinionModifier", "LIST", { mod = mod("Speed", "INC", nil, ModFlag.Attack, 0, { type = "PerStat", stat = "Dex", actor = "parent", div = 3 }) }),
+		div = 3,
+	},
+},
+#mods
+#skillEnd
+
+#from item
+#skill BearMaulPlayer
+#set BearMaulPlayer
+#flags auto
+#mods
+#skillEnd
+
+#from tree
+#skill MeditatePlayer
+#set MeditatePlayer
+#flags auto
+#mods
+#skillEnd
+
+#skill SupportMedvedsFelling
+#set SupportMedvedsFelling
+statMap = {
+	["support_medveds_felling_gain_x%_of_maximum_rage_on_melee_hit"] = {
+		flag("Condition:CanGainRage", { type = "GlobalEffect", effectType = "Buff", effectName = "Rage" } ),
+	},
+	["support_medveds_felling_attack_speed_+%_per_5_rage"] = {
+		mod("Speed", "INC", nil, ModFlag.Attack, 0, { type = "PerStat", stat = "Rage", div = 5 }),
+	},
+},
+#mods
+#skillEnd
+
+#from item
+#skill MidnightStarPlayer
+#set MidnightStarPlayer
+#flags auto
+#mods
+#set MidnightStarIceCrystalDetonate
+#flags auto
+#mods
+#skillEnd
+
+#from tree
+#skill MetaMirageDeadeyePlayer
+#set MetaMirageDeadeyePlayer
+#flags auto
+#mods
+#skillEnd
+
+#from tree
+#skill SupportMirageDeadeyePlayer
+#set SupportMirageDeadeyePlayer
+statMap = {
+	["support_lingering_mirage_damage_+%_final"] = {
+		mod("Damage", "MORE", nil),
+	},
+},
+#mods
+#skillEnd
+
+#from tree
+#skill MirageDeadeyeSpawnPlayer
+#set MirageDeadeyeSpawnPlayer
+#flags auto
+#mods
+#skillEnd
+
+#from item
+#skill SummonMistRavenPlayer
+#set SummonMistRavenPlayer
+#flags auto
+#mods
+#skillEnd
+
+#from item
+#skill CommandMistRavenPlayer
+#set CommandMistRavenPlayer
+#flags auto
+#mods
+#skillEnd
+
+#from item
+#skill TriggeredMoltenShowerPlayer
+#set TriggeredMoltenShowerPlayer
+#flags auto
+#mods
+#skillEnd
+
+#from tree
+#skill MomentOfVulnerabilityPlayer
+#set MomentOfVulnerabilityPlayer
+#flags auto
+#mods
+#skillEnd
+
+#skill SupportMorrigansInsight
+grantsThornsDamage = true,
+#set SupportMorrigansRefuge
+statMap = {
+	["support_morrigans_refuge_damage_+%_final_vs_frozen_enemies"] = {
+		mod("Damage", "MORE", nil, 0, 0, { type = "ActorCondition", actor = "enemy", var = "Frozen" }),
+	},
+},
+#mods
+#skillEnd
+
+#skill TriggeredMorrigansInsightPlayer
+#set TriggeredMorrigansInsightPlayer
+#flags auto
+statMap = {
+	["morrigan_ward_thorns_minimum_base_cold_damage"] = {
+		mod("ColdMin", "BASE", nil, ModFlag.Thorns, 0, { type = "GlobalEffect", effectType = "Buff", effectName = "Nature's Exchange"}),
+	},
+	["morrigan_ward_thorns_maximum_base_cold_damage"] = {
+		mod("ColdMax", "BASE", nil, ModFlag.Thorns, 0, { type = "GlobalEffect", effectType = "Buff", effectName = "Nature's Exchange"}),
+	},
+},
+#mods
+#skillEnd
+
+#from tree
+#minionList WaterDjinn
+#skill SummonWaterDjinnPlayer
+#set SummonWaterDjinnPlayer
+#flags auto
+#mods
+#skillEnd
+
+#from tree
+#skill CommandWaterDjinnBubblePlayer
+#set CommandWaterDjinnBubblePlayer
+#flags auto
+#mods
+#skillEnd
+
+#skill SupportOlrothsConvictionPlayer
+#set SupportOlrothsConvictionPlayer
+#mods
+#skillEnd
+
+#skill SupportOlrothsHubrisPlayer
+#set SupportOlrothsHubrisPlayer
+#flags auto
+statMap = {
+	["base_ward_cost_+_%_of_maximum_ward"] = {
+		mod("WardCostBase", "BASE", nil, 0, 0, { type = "PercentStat", stat = "Ward", percent = 1 }),
+	},
+	["added_physical_damage_%_ward_cost"] = {
+		mod("PhysicalMin", "BASE", nil, 0, 0, { type = "PercentStat", stat = "WardCost", percent = 1 }),
+		mod("PhysicalMax", "BASE", nil, 0, 0, { type = "PercentStat", stat = "WardCost", percent = 1 }),
+	},
+	["added_cold_damage_%_ward_cost"] = {
+		mod("ColdMin", "BASE", nil, 0, 0, { type = "PercentStat", stat = "WardCost", percent = 1 }),
+		mod("ColdMax", "BASE", nil, 0, 0, { type = "PercentStat", stat = "WardCost", percent = 1 }),
+	},
+},
+#mods
+#skillEnd
+
+#from tree
+#skill ParryPlayer
+#set ParryPlayer
+#flags auto duration
+statMap = {
+	["off_hand_minimum_added_physical_damage_per_5_shield_armour_and_evasion_rating"] = {
+		mod("PhysicalMin", "BASE", nil, 0, 0, { type = "Condition", var = "OffHandAttack" }, { type = "PerStat", statList = { "ArmourOnWeapon 2", "EvasionOnWeapon 2" }, div = 5, }),
+	},
+	["off_hand_maximum_added_physical_damage_per_5_shield_armour_and_evasion_rating"] = {
+		mod("PhysicalMax", "BASE", nil, 0, 0, { type = "Condition", var = "OffHandAttack" }, { type = "PerStat", statList = { "ArmourOnWeapon 2", "EvasionOnWeapon 2" }, div = 5, }),
+	},
+},
+#baseMod skill("debuff", true)
+#mods
+#skillEnd
+
+#from item
+#skill PinnacleOfPowerPlayer
+#set PinnacleOfPowerPlayer
+#flags auto buff duration
+statMap = {
+	["elemental_power_elemental_damage_+%_final_per_power_charge"] = {
+		mod("Damage", "MORE", nil, 0, 0, { type = "SkillType", skillTypeList = { SkillType.Cold, SkillType.Fire, SkillType.Lightning } }, { type = "Multiplier", var = "RemovablePowerCharge", scalar = "ConsumedPowerChargeEffect" }, { type = "GlobalEffect", effectType = "Buff" }),
+		flag("ColdCanIgnite", { type = "GlobalEffect", effectType = "Buff" }), flag("ColdCanShock", { type = "GlobalEffect", effectType = "Buff" }),
+		flag("FireCanFreeze", { type = "GlobalEffect", effectType = "Buff" }), flag("FireCanShock", { type = "GlobalEffect", effectType = "Buff" }),
+		flag("LightningCanFreeze", { type = "GlobalEffect", effectType = "Buff" }), flag("LightningCanIgnite", { type = "GlobalEffect", effectType = "Buff" }),
+	},
+	["elemental_power_buff_duration_per_power_charge_ms"] = {
+		mod("Duration", "BASE", nil, 0, 0, { type = "Multiplier", var = "RemovablePowerCharge", scalar = "ConsumedPowerChargeEffect" }),
+		div = 1000,
+	},
+	["quality_stat_elemental_power_elemental_damage_+%_final_per_power_charge_is_gem"] = {
+		-- display only
+	},
+},
+#mods
+#skillEnd
+
+#skill PoweredByVerisiumPlayer
+#set PoweredByVerisiumPlayer
+#flags auto
+#mods
+#skillEnd
+
+#from tree
+#skill PrimalBountyPlayer
+#set PrimalBountyPlayer
+#flags auto
+#mods
+#skillEnd
+
+#skill SupportPrototypeSeventeenPlayer
+#set SupportPrototypeSeventeenPlayer
+#mods
+#skillEnd
+
+#noGem
+#skill MeleeUnarmedPlayer
+#set MeleeUnarmedPlayer
+#flags auto
+#mods
+#skillEnd
+
+#from item
+#skill MeleeQuarterstaffPlayer
+#set MeleeQuarterstaffPlayer
+#flags auto
+#mods
+#skillEnd
+
+#skill RainOfBladesPlayer
+#set RainOfBladesPlayer
+#flags auto
+#mods
+#skillEnd
+
+#skill RainOfBladesTriggeredPlayer
+#set RainOfBladesTriggeredPlayer
+#flags auto
+#mods
+#skillEnd
+
+#from item
+#skill ShieldBlockPlayer
+#set ShieldBlockPlayer
+#flags auto
+#mods
+#skillEnd
+
+#skill RefutationPlayer
+#set RefutationPlayer
+#flags auto
+#baseMod skill("debuff", true)
+#mods
+#skillEnd
+
+#skill MetaRemnantsOfKalguurPlayer
+#set MetaRemnantsOfKalguurPlayer
+#flags auto
+#mods
+#skillEnd
+
+#skill WyvernRendPlayer
+#set WyvernRendPlayer
+#flags auto -duration
+#mods
+#set WyvernRendEmpoweredPlayer
+#flags auto
+#mods
+#skillEnd
+
+#skill CurseOfRepulsionPlayer
+#set CurseOfRepulsionPlayer
+#flags auto
+#mods
+#skillEnd
+
+#skill CurseOfRepulsionShockwavePlayer
+#set CurseOfRepulsionShockwavePlayer
+#flags auto
+#mods
+#skillEnd
+
+#from item
+#skill RighteousDescentPlayer
+#set RighteousDescentPlayer
+#flags auto
+#mods
+#set RighteousDescentPlayerBoosted
+#flags auto
+#mods
+#skillEnd
+
+#from item
+#skill SacredGroundPlayer
+#set SacredGroundPlayer
+#flags auto
+#mods
+#skillEnd
+
+#from tree
+#skill RitualSacrificePlayer
+#set RitualSacrificePlayer
+#flags auto
+#mods
+#skillEnd
+
+#skill SupportRuneforgedBladesPlayer
+#set SupportRuneforgedBladesPlayer
+#mods
+#skillEnd
+
+#skill TriggeredRuneforgedBladesPlayer
+#set TriggeredRuneforgedBladesPlayer
+#flags auto
+#mods
+#skillEnd
+
+#skill SupportRunicExtractionPlayer
+#set SupportRunicExtractionPlayer
+#mods
+#skillEnd
+
+#skill SupportRunicInfusionPlayer
+#set SupportRunicInfusionPlayer
+#flags auto
+statMap = {
+	["base_ward_cost_+_%_of_maximum_ward"] = {
+		mod("WardCostBase", "BASE", nil, 0, 0, { type = "PercentStat", stat = "Ward", percent = 1 }),
+	},
+	["added_physical_damage_%_ward_cost"] = {
+		mod("PhysicalMin", "BASE", nil, 0, 0, { type = "PercentStat", stat = "WardCost", percent = 1 }),
+		mod("PhysicalMax", "BASE", nil, 0, 0, { type = "PercentStat", stat = "WardCost", percent = 1 }),
+	},
+},
+#mods
+#skillEnd
+
+#skill RunicReprievePlayer
+#set RunicReprievePlayer
+#flags auto
+#mods
+#skillEnd
+
+#from item
+#skill RunicTemperingPlayer
+#set RunicTempering
+#flags auto
+statMap = {
+	["runic_tempering_damage_taken_+%_final"] = {
+		mod("DamageTaken", "MORE", nil, 0, 0, { type = "GlobalEffect", effectType = "Buff", unscalable = true }),
+	},
+},
+#mods
+#skillEnd
+
+#from tree
+#minionList FireDjinn
+#skill SummonFireDjinnPlayer
+#set SummonFireDjinnPlayer
+#flags auto
+#mods
+#skillEnd
+
+#from tree
+#skill CommandFireDjinnLivingBombPlayer
+#set CommandFireDjinnLivingBombPlayer
+#flags auto
+#mods
+#skillEnd
+
+#from item
+#skill SanguineRevelryPlayer
+#set SanguineRevelryPlayer
+#flags auto
+#mods
+#skillEnd
+
+#skill SupportScouringFlamePlayer
+#set SupportScouringFlamePlayer
+#flags auto
+statMap = {
+	["support_scouring_flame_ignite_effect_+%_final"] = {
+		mod("AilmentMagnitude", "MORE", nil, 0, KeywordFlag.Ignite),
+	},
+},
+#mods
+#skillEnd
+
+#skill SupportSeraphsHeartPlayer
+#set SupportSeraphsHeartPlayer
+#mods
+#skillEnd
+
+#from tree
+#skill ShatteringConcoctionPlayer
+#set ShatteringConcoctionPlayer
+#flags auto duration
+#mods
+#skillEnd
+
+#from item
+#skill WolfShredPlayer
+#set WolfShredPlayer
+#flags auto
+#mods
+#set WolfShredThirdPlayer
+#flags auto
+#mods
+#set WolfShredFinalPlayer
+#flags auto
+#mods
+#skillEnd
+
+#from item
+#skill IceFragmentsPlayer
+#set IceFragmentsPlayer
+#flags auto
+#mods
+#skillEnd
+
+#skill SkyfallPlayer
+#set SkyfallPlayer
+#flags auto
+#mods
+#set SkyfallInfusedPlayer
+#flags auto
+#mods
+#skillEnd
+
+#from item
+#skill SmashToSmithereensPlayer
+#set SmashToSmithereensPlayer
+#flags auto
+#mods
+#skillEnd
+
+#from item
+#skill NightfallSoaringMidnightPlayer
+#set NightfallSoaringMidnightPlayer
+#flags auto
+#mods
+#skillEnd
+
+#from item
+#skill NightfallEmbraceTheFallPlayer
+#set NightfallEmbraceTheFallPlayer
+#flags auto
+#mods
+#skillEnd
+
+#from tree
+#skill SorceryWardPlayer
+#set SorceryWardPlayer
+#flags auto
+statMap = {
+	["aegis_unique_shield_max_value_from_%_armour_evasion"] = {
+		mod("ElementalAegisValue", "MAX", nil, 0, 0, { type = "Condition", var = "SorceryWard" }, { type = "Condition", var = "CeremonialAblution", neg = true }, { type = "PercentStat", statList = { "Armour", "Evasion" }, percent = 1 }, { type = "GlobalEffect", effectType = "Buff" }),
+		mod("AegisValue", "MAX", nil, 0, 0, { type = "Condition", var = "SorceryWard" }, { type = "Condition", var = "CeremonialAblution" }, { type = "PercentStat", statList = { "Armour", "Evasion" }, percent = 1 }, { type = "GlobalEffect", effectType = "Buff" }),
+	},
+},
+#mods
+#skillEnd
+
+#from item
+#skill MeleeSpearOffHandPlayer
+#set MeleeSpearOffHandPlayer
+#flags auto
+#mods
+#skillEnd
+
+#from item
+#skill MeleeSpearPlayer
+#set MeleeSpearPlayer
+#flags auto
+#mods
+#skillEnd
+
+#from item
+#skill SpearThrowPlayer
+#set SpearThrowPlayer
+#flags auto
+#mods
+#set SpearThrowFrenzyChargePlayer
+#flags auto
+#mods
+#skillEnd
+
+#from item
+#skill SpiritVesselPlayer
+#set SpiritVesselPlayer
+#flags auto
+#mods
+#skillEnd
+
+#from item
+#skill SpiritVesselSupport
+#set SpiritVesselSupport
+#mods
+#skillEnd
+
+#from item
+#skill StarbornOnslaughtPlayer
+#set StarbornOnslaughtPlayer
+#flags auto
+#mods
+#set StarbornOnslaughtExplosions
+#flags auto
+#mods
+#skillEnd
+
+#skill SupportStyrnsFerocity
+#set SupportStyrnsFerocity
+statMap = {
+	["support_knights_ferocity_crush_on_hit_ms"] = {
+		mod("MinionModifier", "LIST", { mod = mod("Damage", "INC", nil, 0, 0, { type = "PerStat", stat = "Str", actor = "parent" }) }),
+		flag("Condition:Crushed", { type = "GlobalEffect", effectType = "Debuff" })
+	},
+},
+#mods
+#skillEnd
+
+#skill SupportStyrnsMountain
+#set SupportStyrnsMountain
+statMap = {
+	["knights_legacy_non_active_blocking_melee_skill_damage_+%_final_to_grant_if_active_blocked_with_supported_skills_recently"] = {
+		mod("Damage", "MORE", nil, 0, 0, { type = "GlobalEffect", effectType = "Buff", effectName = "Styrn's Mountain" }, { type = "SkillType", skillType = SkillType.ActiveBlock, neg = true }, { type = "Condition", var = "BlockedRecently" }),
+	},
+},
+#mods
+#skillEnd
+
+#from tree
+#minionList SummonedHellhound
+#skill SummonInfernalHoundPlayer
+#set SummonInfernalHoundPlayer
+#flags auto
+#mods
+#skillEnd
+
+#from tree
+#minionList TacticianMinion
+#skill SupportingFirePlayer
+#set SupportingFirePlayer
+#flags auto
+statMap = {
+	["minion_1%_damage_+%_per_X_player_strength"] = {
+		mod("MinionModifier", "LIST", { mod = mod("Damage", "INC", nil, 0, 0, { type = "PerStat", stat = "Str", actor = "parent" }) }),
+	},
+	["minion_1%_area_of_effect_+%_per_X_player_dexterity"] = {
+		mod("MinionModifier", "LIST", { mod = mod("AreaOfEffect", "INC", nil, 0, 0, { type = "PerStat", stat = "Dex", actor = "parent", div = 3 }) }),
+		div = 3,
+	},
+},
+#mods
+#skillEnd
+
+#skill SupportTangMazusThuriblePlayer
+#set SupportTangMazusThuriblePlayer
+statMap = {
+	["companion_evasion_rating_+_per_10_summoner_evasion_rating"] = {
+		mod("MinionModifier", "LIST", { mod = mod("Evasion", "BASE", nil, 0, 0, { type = "PerStat", stat = "Evasion", actor = "parent", div = 10 }) }),
+	},
+	["companion_deflection_rating_+_per_10_summoner_deflection_rating"] = {
+		mod("MinionModifier", "LIST", { mod = mod("DeflectionRating", "BASE", nil, 0, 0, { type = "PerStat", stat = "DeflectionRating", actor = "parent", div = 10 }) }),
+	},
+},
+#mods
+#skillEnd
+
+#from tree
+#skill TemperWeaponPlayer
+preDamageFunc = function(activeSkill, output)
+	activeSkill.skillData.channelTimeMultiplier = activeSkill.skillModList:Sum("BASE", activeSkill.skillCfg, "Multiplier:TemperWeaponStage")
+end,
+#set TemperWeaponPlayer
+#flags auto
+statMap = {
+	["imbue_weapon_max_exerts"] = {
+		mod("Multiplier:TemperWeaponMaxStages", "BASE", nil),
+		div = 3,
+	},
+},
+#mods
+#skillEnd
+
+#from tree
+#skill TemperWeaponCombustionPlayer
+#set TemperWeaponCombustionPlayer
+#flags auto
+#mods
+#skillEnd
+
+#from tree
+#skill TemporalRiftPlayer
+#set TemporalRiftPlayer
+#flags auto
+#mods
+#skillEnd
+
+#from item
+#skill TheStarsAnswerPlayer
+#set TheStarsAnswerPlayer
+#flags auto
+#mods
+#skillEnd
+
+#from item
+#skill TheStarsAnswerCometPlayer
+#set TheStarsAnswerCometPlayer
+#flags auto
+#baseMod skill("hitTimeOverride", 0.3)
+#mods
+#set TheStarsAnswerEmpoweredCometPlayer
+#flags auto -duration
+#baseMod skill("hitTimeOverride", 2)
+#mods
+#skillEnd
+
+#from tree
+#skill TimeFreezePlayer
+#set TimeFreezePlayer
+#flags auto
+#mods
+#skillEnd
+
+#from tree
+#skill TimeSnapPlayer
+#set TimeSnapPlayer
+#flags auto
+#mods
+#skillEnd
+
+#skill SupportTrickstersShardPlayer
+#set SupportTrickstersShardPlayer
+#mods
+#skillEnd
+
+#skill TriggeredFracturedSelfPlayer
+#set TriggeredFracturedSelfPlayer
+#flags auto
+#mods
+#skillEnd
+
+#skill TriskelionCascadePlayer
+#set TriskelionCascadePlayer
+#flags auto
+#mods
+#skillEnd
+
+#skill SupportTulsAvalanche
+#set SupportTulsAvalanche
+#mods
+#skillEnd
+
+#from tree
+#skill UnboundAvatarPlayer
+#set UnboundAvatarPlayer
+#flags auto
+#mods
+#skillEnd
+
+#skill SupportUhtredsConstellation
+#set SupportUhtredsConstellation
+#mods
+#skillEnd
+
+#skill SupportUhtredsRitePlayer
+#set SupportUhtredsRitePlayer
+statMap = {
+	["support_uhtreds_chalice_damage_+%_final_if_used_life_flask_in_past_8_seconds"] = {
+		mod("Damage", "MORE", nil, 0, 0, { type = "Condition", varList = { "UsingLifeFlask", "UsedLifeFlaskInPast8Sec" } }),
+	},
+	["base_mana_cost_efficiency_+%_if_used_mana_flask_in_past_8_seconds"] = {
+		mod("ManaCostEfficiency", "INC", nil, 0, 0, { type = "Condition", varList = { "UsingManaFlask", "UsedManaFlaskInPast8Sec" } }),
+	},
+},
+#mods
+#skillEnd
+
+#from tree
+#skill VirtuousBarrierPlayer
+#set VirtuousBarrierPlayer
+#flags auto
+statMap = {
+	["gem_barrier_red_grants_maximum_life_+%"] = {
+		mod("Life", "INC", nil, 0, 0, { type = "Multiplier", var = "StrengthMoteSkillCount" }, { type = "GlobalEffect", effectType = "Buff" }),
+	},
+	["gem_barrier_blue_grants_life_regeneration_rate_+%"] = {
+		mod("LifeRegen", "INC", nil, 0, 0, { type = "Multiplier", var = "IntelligenceMoteSkillCount" }, { type = "GlobalEffect", effectType = "Buff" }),
+	},
+	["gem_barrier_blue_grants_mana_regeneration_rate_+%"] = {
+		mod("ManaRegen", "INC", nil, 0, 0, { type = "Multiplier", var = "IntelligenceMoteSkillCount" }, { type = "GlobalEffect", effectType = "Buff" }),
+	},
+	["gem_barrier_green_grants_evasion_rating_+%"] = {
+		mod("Evasion", "INC", nil, 0, 0, { type = "Multiplier", var = "DexterityMoteSkillCount" }, { type = "GlobalEffect", effectType = "Buff" }),
+	},
+	["gem_barrier_green_grants_physical_damage_reduction_rating_+%"] = {
+		mod("Armour", "INC", nil, 0, 0, { type = "Multiplier", var = "DexterityMoteSkillCount" }, { type = "GlobalEffect", effectType = "Buff" }),
+	},
+	["gem_barrier_green_grants_energy_shield_delay_-%"] = {
+		mod("EnergyShield", "INC", nil, 0, 0, { type = "Multiplier", var = "DexterityMoteSkillCount" }, { type = "GlobalEffect", effectType = "Buff" }),
+	},
+},
+#mods
+#skillEnd
+
+#skill VerisiumManifestationPlayer
+#set VerisiumManifestationPlayer
+#flags auto
+#mods
+#skillEnd
+
+#skill TriggeredManifestRunePlayer
+#set TriggeredManifestRunePlayer
+#flags auto
+#mods
+#skillEnd
+
+#from tree
+#skill VividStampedePlayer
+#set VividStampedePlayer
+#flags auto
+#mods
+#skillEnd
+
+#from tree
+#skill VoidIllusionPlayer
+#set VoidIllusionPlayer
+#flags auto
+#mods
+#skillEnd
+
+#from tree
+#skill VoidIllusionSpawnPlayer Void Illusion
+#set VoidIllusionSpawnPlayer
+#flags auto
+#mods
+#skillEnd
+
+#skill VoltaicBarrierPlayer
+#set VoltaicBarrierPlayer
+#flags auto
+#mods
+#skillEnd
+
+#skill VoltaicBarrierTriggeredChainLightningPlayer
+#set VoltaicBarrierTriggeredChainLightningPlayer
+#flags auto
+#mods
+#skillEnd
+
+#skill SupportVoranasSiege
+#set SupportVoranasSiege
+statMap = {
+	["support_voranas_siege_hit_damage_+%_final_vs_isolated_enemies"] = {
+		mod("Damage", "MORE", nil, ModFlag.Hit, 0, { type = "ActorCondition", actor = "enemy", var = "Isolated" }),
+	},
+},
+#mods
+#skillEnd
+
+#skill SupportVruunsAftermath
+#set SupportVruunsAftermath
+#mods
+#skillEnd
+
+#minionList Wardbound
+#skill WardboundMinionsPlayer
+#set WardboundMinionsPlayer
+#flags auto
+#mods
+#skillEnd
+
+#from tree
+#minionList BearCompanion
+#skill WildProtectorPlayer
+#set WildProtectorPlayer
+#flags auto
+#mods
+#skillEnd
+
+#from item
+#skill AncientGiftsPlayer
+#set AncientGiftsPlayer
+#flags auto
+#mods
+#skillEnd
+
+skills["BloodbarrierPlayer"] = {
+	name = "Bloodbarrier",
+	baseTypeName = "Bloodbarrier",
+	fromItem = true,
+	skillTypes = { [SkillType.Duration] = true,	[SkillType.AttackInPlace] = true, [SkillType.Physical] = true, [SkillType.DamageOverTime] = true },
+	cannotBeSupported = true,
+	castTime = 0,
+	levels = {
+		[1] = { levelRequirement = 0, },
+	},
+	statSets = {
+		[1] = {
+			label = "Corrupted Blood",
+			incrementalEffectiveness = 0,
+			statDescriptionScope = "skill_stat_descriptions",
+			statMap = {
+				["base_physical_damage_%_of_maximum_life_to_deal_per_minute"] = {
+					skill("PhysicalDot", nil, { type = "PercentStat", stat = "Life", percent = 1 }),
+				},
+			},
+			baseFlags = {
+				duration = true,
+			},
+			baseMods = {
+				skill("debuff", true),
+				flag("dotIsCorruptingBlood"),
+			},
+			constantStats = {},
+			stats = {},
+			levels = {
+				[1] = {},
+			},
+		},
+	},
+}
+
+skills["EnemyExplode"] = {
+	name = "On Kill Monster Explosion",
+	hidden = true,
+	color = 4,
+	skillTypes = { [SkillType.Damage] = true, [SkillType.Area] = true, },
+	castTime = 0,
+	levels = {
+		[1] = { damageEffectiveness = 0, baseMultiplier = 1, levelRequirement = 1, }
+	},
+	preDamageFunc = function(activeSkill, output)
+		output.ExplodeChance = 0
+		local statSet = activeSkill.activeEffect.statSet or activeSkill.activeEffect.statSetCalcs
+		if statSet.index ~= 3 then
+			local allExplodeMods = activeSkill.skillModList:Tabulate("LIST", activeSkill.skillCfg, "ExplodeMod")
+			for _, explodeMod in ipairs(allExplodeMods) do
+				local activeEffectSource = activeSkill.activeEffect.srcInstance.explodeSource.modSource or "Tree:"..activeSkill.activeEffect.srcInstance.explodeSource.id
+				if explodeMod.mod.source == activeEffectSource then
+					local explodeMod = explodeMod.value
+					if explodeMod.type == "RandomElement" then
+						activeSkill.skillData["FireEffectiveExplodePercentage"] = explodeMod.amount / 3
+						activeSkill.skillData["ColdEffectiveExplodePercentage"] = explodeMod.amount / 3
+						activeSkill.skillData["LightningEffectiveExplodePercentage"] = explodeMod.amount / 3
+					else
+						activeSkill.skillData[explodeMod.type.."EffectiveExplodePercentage"] = explodeMod.amount
+					end
+					output.ExplodeChance = statSet.index == 2 and 1 or explodeMod.value / 100
+				end
+			end
+		else
+			local typeAmountChances = { }
+			local explodeModList = activeSkill.skillModList:List(activeSkill.skillCfg, "ExplodeMod")
+			for _, explodeMod in ipairs(explodeModList) do
+				local amountChance = typeAmountChances[explodeMod.type] or { }
+				amountChance[explodeMod.amount] = (amountChance[explodeMod.amount] or 0) + explodeMod.value / 100
+				typeAmountChances[explodeMod.type] = amountChance
+			end
+			for type, amountChance in pairs(typeAmountChances) do
+				local physExplodeChance = 0
+				for amount, chance in pairs(amountChance) do
+					local amountXChance = amount * chance
+					if type == "RandomElement" then
+						activeSkill.skillData["FireEffectiveExplodePercentage"] = (activeSkill.skillData["FireEffectiveExplodePercentage"] or 0) + amountXChance / 3
+						activeSkill.skillData["ColdEffectiveExplodePercentage"] = (activeSkill.skillData["ColdEffectiveExplodePercentage"] or 0) + amountXChance / 3
+						activeSkill.skillData["LightningEffectiveExplodePercentage"] = (activeSkill.skillData["LightningEffectiveExplodePercentage"] or 0) + amountXChance / 3
+					else
+						activeSkill.skillData[type.."EffectiveExplodePercentage"] = (activeSkill.skillData[type.."EffectiveExplodePercentage"] or 0) + amountXChance
+					end
+					if type == "Physical" then
+						physExplodeChance = 1 - ((1 - physExplodeChance) * (1 - chance))
+					end
+					output.ExplodeChance = 1 - ((1 - output.ExplodeChance) * (1 - chance))
+				end
+				if type == "Physical" and physExplodeChance ~= 0 then
+					activeSkill.skillModList:NewMod("CalcArmourAsThoughDealing", "MORE", 100 / math.min(physExplodeChance, 1) - 100)
+				end
+			end
+		end
+		output.ExplodeChance = math.min(output.ExplodeChance * 100, 100)
+	end,
+	statSets = {
+		[1] = {
+			label = "This Source Only",
+			baseFlags = {
+				area = true,
+				monsterExplode = true,
+			},
+			baseMods = {
+				skill("radius", 22),
+				skill("showAverage", true),
+				skill("corpseExplosionLifeMultiplier", 0),
+				skill("explodeCorpse", true),
+				skill("hitChanceIsExplodeChance", true),
+			},
+			stats = {
+				"is_area_damage",
+				"base_skill_show_average_damage_instead_of_dps",
+				"display_skill_deals_secondary_damage",
+				"damage_cannot_be_reflected",
+				"skill_can_add_multiple_charges_per_action",
+			},
+			levels = {
+				[1] = { },
+			},
+		},
+		[2] = {
+			label = "This Source Only, Ignoring Chance",
+			baseFlags = {
+				area = true,
+				monsterExplode = true,
+			},
+			baseMods = {
+				skill("radius", 22),
+				skill("showAverage", true),
+				skill("corpseExplosionLifeMultiplier", 0),
+				skill("explodeCorpse", true),
+			},
+			stats = {
+				"is_area_damage",
+				"base_skill_show_average_damage_instead_of_dps",
+				"display_skill_deals_secondary_damage",
+				"damage_cannot_be_reflected",
+				"skill_can_add_multiple_charges_per_action",
+			},
+			levels = {
+				[1] = { },
+			},
+		},
+		[3] = {
+			label = "Average of All Sources",
+			baseFlags = {
+				area = true,
+				monsterExplode = true,
+			},
+			baseMods = {
+				skill("radius", 22),
+				skill("showAverage", true),
+				skill("corpseExplosionLifeMultiplier", 0),
+				skill("explodeCorpse", true),
+			},
+			stats = {
+				"is_area_damage",
+				"base_skill_show_average_damage_instead_of_dps",
+				"display_skill_deals_secondary_damage",
+				"damage_cannot_be_reflected",
+				"skill_can_add_multiple_charges_per_action",
+			},
+			levels = {
+				[1] = { },
+			},
+		},
+	}
+}
+
+skills["ThornsPlayer"] = {
+	name = "Thorns",
+	hidden = true,
+	fromItem = true,
+	skillTypes = { [SkillType.Damage] = true },
+	cannotBeSupported = true,
+	qualityStats = {},
+	levels = {
+		[1] = { levelRequirement = 0 },
+	},
+	statSets = {
+		[1] = {
+			label = "Thorns",
+			incrementalEffectiveness = 0,
+			statDescriptionScope = "skill_stat_descriptions",
+			baseFlags = {
+				thorns = true,
+			},
+			baseMods = {
+			},
+			constantStats = {},
+			stats = {},
+			levels = {
+				[1] = {},
+			},
+		},
+	}
+}
+
+#noGem
+#skill TriggeredAcceleratedGrowthOnDrenchPlayer
+#set TriggeredAcceleratedGrowthOnDrenchPlayer
+#flags auto
+#mods
+#skillEnd
+
+#skill ArcticTombPlayer
+#set ArcticTombPlayer
+#flags auto
+#mods
+#skillEnd
+
+#skill TriggeredArcticTombPlayer
+#set TriggeredArcticTombPlayer
+#flags auto
+#mods
+#skillEnd
+
+#skill AssassinsMarkPlayer
+#set AssassinsMarkPlayer
+#flags auto
+#mods
+#skillEnd
+
+#skill BatwingBrumePlayer
+#set BatwingBrumePlayer
+#flags auto
+#mods
+#skillEnd
+
+#skill BeetleSwarmPlayer
+#set BeetleSwarmPlayer
+#flags auto
+#mods
+#skillEnd
+
+#skill BlazingGlarePlayer
+#set BlazingGlarePlayer
+#flags auto
+#mods
+#skillEnd
+
+#skill TriggeredBloodNovaFromLifeFlaskPlayer
+#set TriggeredBloodNovaFromLifeFlaskPlayer
+#flags auto
+#mods
+#set TriggeredBloodNovaGroundFromLifeFlaskPlayer
+#flags auto
+#mods
+#skillEnd
+
+#skill LeechBearerPlayer
+#set LeechBearerPlayer
+#flags auto
+#mods
+#skillEnd
+
+#skill LeechBearerActivePlayer
+#set LeechBearerActivePlayer
+#flags auto
+#mods
+#skillEnd
+
+#skill BloodSacrificePlayer
+#set BloodSacrificePlayer
+#flags auto
+#mods
+#skillEnd
+
+#skill TriggeredBloodMoonCrystalPlayer
+#set TriggeredBloodMoonCrystalPlayer
+#flags auto
+#mods
+#skillEnd
+
+#skill BloodstalkerPlayer
+#set BloodstalkerPlayer
+#flags auto
+#mods
+#skillEnd
+
+#skill BloodstalkerProjectilePlayer
+#set BloodstalkerProjectilePlayer
+#flags auto
+#mods
+#skillEnd
+
+#noGem
+#skill TriggeredBoneShrapnelOnPinPlayer
+#set TriggeredBoneShrapnelOnPinPlayer
+#flags auto
+#mods
+#skillEnd
+
+#skill BunkerbusterPlayer
+#set BunkerbusterPlayer
+#flags auto
+#mods
+#skillEnd
+
+#skill TriggeredBuriedBladeFromFrenzyChargePlayer
+#set TriggeredBuriedBladeFromFrenzyChargePlayer
+#flags auto
+#mods
+#skillEnd
+
+#skill CadigansMasterworkPlayer
+#set CadigansMasterworkPlayer
+#flags auto
+#mods
+#skillEnd
+
+#skill ChargedflameReservationPlayer
+#set ChargedflameReservationPlayer
+#flags auto
+#mods
+#skillEnd
+
+#skill TriggeredChargedflamePlayer
+#set TriggeredChargedflameLightningHitPlayer
+#flags auto
+#mods
+#skillEnd
+
+#skill ChayulasGraspPlayer
+#set ChayulasGraspPlayer
+#flags auto
+#mods
+#set ChayulasGraspPlacedPlayer
+#flags auto
+#mods
+#skillEnd
+
+#noGem
+#skill AscendancyConductiveRunesPlayer
+#set AscendancyConductiveRunesPlayer
+#flags auto
+#mods
+#set AscendancyConductiveRunesExplosionPlayer
+#flags auto
+#mods
+#skillEnd
+
+#skill TrapConduitBeamPlayer
+#set TrapConduitBeamPlayer
+#flags auto
+#mods
+#skillEnd
+
+#skill CovenantOfBeidatPlayer
+#set CovenantOfBeidatPlayer
+#flags auto
+statMap = {
+	["skill_buff_grants_spell_damage_+%_final"] = {
+		mod("Damage", "MORE", nil, ModFlag.Spell, 0, { type = "GlobalEffect", effectType = "Buff" }),
+	},
+},
+#mods
+#skillEnd
+
+#skill CovenantOfGhorrPlayer
+#set CovenantOfGhorrPlayer
+#flags auto
+statMap = {
+	["skill_buff_grants_damage_over_time_+%_final"] = {
+		mod("Damage", "MORE", nil, ModFlag.Dot, 0, { type = "GlobalEffect", effectType = "Buff" }),
+	},
+},
+#mods
+#skillEnd
+
+#skill CovenantOfKtashPlayer
+#set CovenantOfKtashPlayer
+#flags auto
+statMap = {
+	["skill_buff_grants_minion_damage_+%_final"] = {
+		mod("MinionModifier", "LIST", { mod = mod("Damage", "MORE", nil) }, 0, 0, { type = "GlobalEffect", effectType = "Buff" }),
+	},
+},
+#mods
+#skillEnd
+
+#noGem
+#skill TriggeredCraterFromEnduranceChargePlayer
+#set TriggeredCraterFromEnduranceChargePlayer
+#flags auto
+#mods
+#skillEnd
+
+#skill CurtainCallPlayer
+#set CurtainCallPlayer
+#flags auto
+#mods
+#skillEnd
+
+#from item
+#skill MeleeDaggerDaggerPlayer
+#set MeleeDaggerDaggerPlayer
+#flags auto
+#mods
+#skillEnd
+
+#from item
+#skill MeleeDaggerPlayer
+#set MeleeDaggerPlayer
+#flags auto
+#mods
+#skillEnd
+
+#skill DancingMiragesPlayer
+#set DancingMiragesPlayer
+#flags auto
+#mods
+#skillEnd
+
+#skill ReleaseDartsPlayer
+#set ReleaseDartsPlayer
+#flags auto
+#mods
+#skillEnd
+
+#skill DominatePlayer
+#set DominatePlayer
+#flags auto
+#mods
+#skillEnd
+
+#skill SummonDominatedSpectrePlayer
+#set SummonDominatedSpectrePlayer
+#flags auto
+#mods
+#skillEnd
+
+#skill ChayulaCloneBodySwapPlayer
+#set ChayulaCloneBodySwapPlayer
+#flags auto
+#mods
+#skillEnd
+
+#noGem
+#skill TriggeredElementalDischargeOnConsumeIgnitePlayer
+#set TriggeredElementalDischargeOnConsumeIgnitePlayer
+#flags auto
+#mods
+#skillEnd
+
+#skill EnduringLegacyReservationPlayer
+#set EnduringLegacyReservationPlayer
+#flags auto
+#mods
+#skillEnd
+
+#skill SupportEnduringLegacyReservationPlayer
+#set SupportEnduringLegacyReservationPlayer
+#mods
+#skillEnd
+
+#skill CulturalBannerEzomytePlayer
+#set CulturalBannerEzomytePlayer
+#flags auto
+#mods
+#skillEnd
+
+#skill SupportCulturalBannerEzomytePlayer
+#set SupportCulturalBannerEzomytePlayer
+#mods
+#skillEnd
+
+#skill BloodHarvestReservationPlayer
+#set BloodHarvestReservationPlayer
+#flags auto
+#mods
+#skillEnd
+
+#skill FlamewalkerPlayer
+#set FlamewalkerPlayer
+#flags auto
+#mods
+#skillEnd
+
+#skill TriggeredFleshChunksOnKillPlayer
+#set TriggeredFleshChunksOnKillPlayer
+#flags auto
+#mods
+#skillEnd
+
+#noGem
+#skill AscendancyFragmentsOfThePastPlayer
+#set AscendancyFragmentsOfThePastPlayer
+#flags auto
+#mods
+#skillEnd
+
+#skill AscendancyFragmentsOfThePastFragmentPlayer
+#set AscendancyFragmentsOfThePastFragmentPlayer
+#flags auto
+#mods
+#skillEnd
+
+#skill FrostflameReservationPlayer
+#set FrostfireReservationPlayer
+#flags auto
+#mods
+#skillEnd
+
+#skill TriggeredFrostflamePlayer
+#set TriggeredFrostfireColdHitPlayer
+#flags auto
+#mods
+#skillEnd
+
+#skill HeraldOfChayulaPlayer
+#set HeraldOfChayulaPlayer
+#flags auto
+#mods
+#set HeraldOfChayulaExplosionPlayer
+#flags auto
+#mods
+#skillEnd
+
+#skill HeraldOfChayulaActivePlayer
+#set HeraldOfChayulaActivePlayer
+#flags auto
+#mods
+#skillEnd
+
+#skill HonourboundBladeEmpowermentPlayer
+#set HonourboundBladeEmpowermentPlayer
+#flags auto
+#mods
+#skillEnd
+
+#skill HonourboundBladeShockwavePlayer
+#set HonourboundBladeShockwavePlayer
+#flags auto
+#mods
+#skillEnd
+
+#noGem
+#skill TriggeredIceFragmentsOnHitPlayer
+#set TriggeredIceFragmentsOnHitPlayer
+#flags auto
+#mods
+#skillEnd
+
+#skill IdleHandsPlayer
+#set IdleHandsPlayer
+#flags auto
+#mods
+#skillEnd
+
+#skill TriggeredImpalingBladeOnStunPlayer
+#set TriggeredImpalingBladeOnStunPlayer
+#flags auto
+#mods
+#skillEnd
+
+#skill InfernalStepPlayer
+preDamageFunc = function(activeSkill, output, breakdown)
+	local strikes = activeSkill.skillData.baseFlickers + activeSkill.skillModList:Sum("BASE", activeSkill.skillCfg, "AdditionalFlickersPerSacrificialFlame")
+	activeSkill.skillData.averageBurstHits = strikes
+	local speedMult = 1 + activeSkill.skillData.flickerMoreSpeed / 100
+	-- The first strike is at normal speed and the rest have more Attack Speed, so average it over the whole sequence
+	if strikes > 1 then
+		local averageMore = strikes / (1 + (strikes - 1) / speedMult)
+		activeSkill.skillModList:NewMod("Speed", "MORE", (averageMore - 1) * 100, "Infernal Step strikes", ModFlag.Attack)
+	end
+end,
+#set InfernalStepPlayer
+#flags auto
+statMap = {
+	["take_x_fire_damage_per_sacrificial_flame_stack_on_skill_use"] = {
+		skill("fireDamagePerFlame")
+	},
+	["passions_rebuke_extra_flickers_per_sacrificial_flame_stack"] = {
+		mod("AdditionalFlickersPerSacrificialFlame", "BASE", nil, 0, 0, { type = "Multiplier", var = "SacrificialFlame" }),
+	},
+	["flicker_strike_repeat_attack_speed_+%_final"] = {
+		skill("flickerMoreSpeed", nil)
+	},
+	["damage_+%_final_per_sacrificial_flame_stack"] = {
+		mod("Damage", "MORE", nil, 0, 0, { type = "Multiplier", var = "SacrificialFlame" })
+	},
+	["passions_rebuke_base_flicker_count"] = {
+		skill("baseFlickers", nil)
+	},
+},
+#mods
+#skillEnd
+
+#skill IntoTheShadowsPlayer
+#set IntoTheShadowsPlayer
+#flags auto
+#mods
+#skillEnd
+
+#skill IzarosPrototypePlayer
+#set IzarosPrototypePlayer
+#flags auto
+#mods
+#skillEnd
+
+#skill IzarosPrototypePulsePlayer
+#set IzarosPrototypePulsePlayer
+#flags auto
+#mods
+#skillEnd
+
+#skill CulturalBannerKalguurPlayer
+#set CulturalBannerKalguurPlayer
+#flags auto
+#mods
+#skillEnd
+
+#skill CulturalBannerKalguurRunePlayer
+#set CulturalBannerKalguurRunePlayer
+#flags auto
+#mods
+#set CulturalBannerKalguurRuneExplosionPlayer
+#flags auto
+#mods
+#skillEnd
+
+#skill CulturalBannerKaruiPlayer
+#set CulturalBannerKaruiPlayer
+#flags auto
+#mods
+#skillEnd
+
+#skill CulturalBannerKaruiStonePlayer
+#set CulturalBannerKaruiStonePlayer
+#flags auto
+#mods
+#skillEnd
+
+#skill ChayulaClonePlayer
+#set ChayulaClonePlayer
+#flags auto
+#mods
+#skillEnd
+
+#skill ChayulaCloneSupport
+#set ChayulaCloneSupport
+#mods
+#skillEnd
+
+#skill KineticOverloadPlayer
+#set KineticOverloadPlayer
+#flags auto
+#mods
+#skillEnd
+
+#noGem
+#skill AscendancyLeylinesPlayer
+#set AscendancyLeylinesPlayer
+#flags auto
+#mods
+#skillEnd
+
+#skill MountedChargePlayer
+#set MountedChargePlayer
+#flags auto -channelRelease
+#mods
+#set MountedChargeExplosionPlayer
+#flags auto -channelRelease
+#mods
+#set MountedChargeBannerAuraPlayer
+#flags auto -channelRelease
+#mods
+#skillEnd
+
+#skill LightlessStalkerPlayer
+#set LightlessStalkerPlayer
+#flags auto
+#mods
+#skillEnd
+
+#skill LightlessStalkerEyeSummonPlayer
+#set LightlessStalkerPhantasmalEyeSummonPlayer
+#flags auto
+#mods
+#skillEnd
+
+#skill GravenStakesAmmoPlayer
+#set GravenStakesAmmoPlayer
+#flags auto
+#mods
+#skillEnd
+
+#skill GravenStakesPlayer
+#set GravenStakesPlayer
+#flags auto
+#mods
+#set GravenStakesExplosionPlayer
+#flags auto
+#mods
+#skillEnd
+
+#skill MaligarosPerfectionPlayer
+#set MaligarosPerfectionExtractionPlayer
+#flags auto -channelRelease
+#mods
+#set MaligarosPerfectionProjectilePlayer
+#flags auto
+#mods
+#skillEnd
+
+#skill CulturalBannerMarakethPlayer
+#set CulturalBannerMarakethPlayer
+#flags auto
+#mods
+#skillEnd
+
+#skill CulturalBannerMarakethWhirlwindPlayer
+#set CulturalBannerMarakethWhirlwindPlayer
+#flags auto
+#mods
+#skillEnd
+
+#skill TriggeredMoonbeamFromPowerChargePlayer
+#set TriggeredMoonbeamFromPowerChargePlayer
+#flags auto
+#mods
+#skillEnd
+
+#skill TriggeredMountainsWakePlayer
+#set TriggeredMountainsWakePlayer
+#flags auto
+#mods
+#skillEnd
+
+#skill OakswornFlamePlayer
+#set OakswornFlamePlayer
+#flags auto
+#mods
+#skillEnd
+
+#skill ParryDaggerPlayer
+#set ParryDaggerPlayer
+#flags auto
+#mods
+#skillEnd
+
+#skill ParrySwordPlayer
+#set ParrySwordPlayer
+#flags auto
+#mods
+#skillEnd
+
+#skill ParrySwordTwoHandPlayer
+#set ParrySwordTwoHandPlayer
+#flags auto
+#mods
+#skillEnd
+
+#skill PerfectDrawPlayer
+#set PerfectDrawPlayer
+#flags auto
+#mods
+#set PerfectDrawSlashPlayer
+#flags auto
+#mods
+#skillEnd
+
+#skill PerfectSquallPlayer
+#set PerfectSquallPlayer
+#flags auto
+#mods
+#set PerfectSquallLargePlayer
+#flags auto
+#mods
+#set PerfectSquallSmallPlayer
+#flags auto
+#mods
+#skillEnd
+
+#skill TriggeredToxicPustuleOnPoisonPlayer
+#set TriggeredToxicPustuleOnPoisonPlayer
+#flags auto
+#mods
+#skillEnd
+
+#skill PowerLeylinesPlayer
+#set PowerLeylinesPlayer
+#flags auto
+#mods
+#skillEnd
+
+#skill PyromanticPactPlayer
+#set PyromanticPactPlayer
+#flags auto
+statMap = {
+	["pyromantic_pact_max_mana_permyriad_to_add_to_non_channelled_spell_mana_cost"] = {
+		mod("ManaCostBase", "BASE", nil, 0, 0, { type = "GlobalEffect", effectType = "Buff" }, { type = "SkillType", skillType = SkillType.Channel, neg = true }, { type = "SkillType", skillType = SkillType.Spell }, { type = "PercentStat", stat = "Mana", percent = 1 }),
+		mod("ManaCostBase", "BASE", nil, 0, 0, { type = "GlobalEffect", effectType = "Buff" }, { type = "SkillType", skillType = SkillType.Channel, neg = true }, { type = "SkillType", skillType = SkillType.Spell }, { type = "PercentStat", stat = "Mana", percent = 1 }, { type = "Condition", var = "HighMana" }),
+		div = 100,
+	},
+	["pyromantic_pact_all_damage_%_to_gain_as_fire_to_grant_to_non_channelling_spells_per_100_current_mana"] = {
+		mod("DamageGainAsFire", "BASE", nil, 0, 0, { type = "GlobalEffect", effectType = "Buff" }, { type = "SkillType", skillType = SkillType.Channel, neg = true }, { type = "SkillType", skillType = SkillType.Spell }, { type = "PerStat", stat = "Mana", div = 100 }),
+		mod("DamageGainAsFire", "BASE", nil, 0, 0, { type = "GlobalEffect", effectType = "Buff" }, { type = "SkillType", skillType = SkillType.Channel, neg = true }, { type = "SkillType", skillType = SkillType.Spell }, { type = "PerStat", stat = "Mana", div = 100 }, { type = "Condition", var = "HighMana" }),
+	},
+},
+#mods
+#skillEnd
+
+#skill RadiancePlayer
+#set RadiancePlayer
+#flags auto
+#mods
+#skillEnd
+
+#skill ReleaseToxinsPlayer
+#set ReleaseToxinsPlayer
+#flags auto
+#mods
+#set ReleaseToxinsGasExplosionPlayer
+#flags auto
+#mods
+#skillEnd
+
+#noGem
+#skill AscendancyMetaRemnantsOfKalguurPlayer
+#set AscendancyMetaRemnantsOfKalguurPlayer
+#flags auto
+#mods
+#skillEnd
+
+#skill BlinkSandPlayer
+#set BlinkSandPlayer
+#flags auto
+#mods
+#skillEnd
+
+#skill ScapegoatPlayer
+#set ScapegoatPlayer
+#flags auto
+#mods
+#skillEnd
+
+#skill CreateShadeScapegoatPlayer
+#set CreateShadeScapegoatPlayer
+#flags auto
+#mods
+#skillEnd
+
+#skill SelfSacrificePlayer
+#set SelfSacrificePlayer
+#flags auto
+#mods
+#skillEnd
+
+#skill ShadowIllusionPlayer
+#set ShadowIllusionPlayer
+#flags auto
+#mods
+#skillEnd
+
+#skill ShadowIllusionSpawnPlayer
+#set ShadowIllusionSpawnPlayer
+#flags auto
+#mods
+#skillEnd
+
+#skill ExplodeShadowIllusionPlayer
+#set ExplodeShadowIllusionPlayer
+#flags auto
+#mods
+#skillEnd
+
+#skill ShadowstepPlayer
+#set ShadowstepPlayer
+#flags auto
+#mods
+#skillEnd
+
+#skill ShrapnelTrapThrowPlayer
+#set ShrapnelTrapThrowPlayer
+#flags auto
+#mods
+#skillEnd
+
+#skill ShrapnelTrapPlayer
+#set ShrapnelTrapPlayer
+#flags auto
+#mods
+#skillEnd
+
+#skill SiegeOfSandsPlayer
+#set SiegeOfSandsPlayer
+#flags auto
+#mods
+#skillEnd
+
+#skill CloneSiegeOfSandsDashPlayer
+#set CloneSiegeOfSandsDashPlayer
+#flags auto
+#mods
+#skillEnd
+
+#skill SiegeOfTimePlayer
+#set SiegeOfTimePlayer
+#flags auto
+#mods
+#skillEnd
+
+#skill CloneSiegeOfTimeDashPlayer
+#set CloneSiegeOfTimeDashPlayer
+#flags auto
+#mods
+#skillEnd
+
+#skill SiegeOfTimePlayerTimeFreeze
+#set SiegeOfTimePlayerTimeFreeze
+#flags auto
+#mods
+#skillEnd
+
+#skill SirensScalesPlayer
+#set SirensScalesPlayer
+#flags auto
+#mods
+#skillEnd
+
+#skill TriggeredSkitteringStoneOnSlamPlayer
+#set TriggeredSkitteringStoneOnSlamPlayer
+#flags auto
+#mods
+#skillEnd
+
+#skill SummonSpiritOfNgamahuPlayer
+#set SummonSpiritOfNgamahuPlayer
+#flags auto
+#mods
+#skillEnd
+
+#skill SpiritOfNgamahuSpell
+#set SpiritOfNgamahuSpell
+#flags auto
+#mods
+#skillEnd
+
+#skill StoneWardPlayer
+#set StoneWardPlayer
+#flags auto
+#mods
+#skillEnd
+
+#skill StoneWardActivePlayer
+#set StoneWardActivePlayer
+#flags auto
+#mods
+#skillEnd
+
+#skill ByrnabasTornadoColdPlayer
+#set ByrnabasTornadoColdPlayer
+#flags auto
+#mods
+#skillEnd
+
+#skill ByrnabasColdPlayer
+#set ByrnabasColdPlayer
+#flags auto
+#mods
+#skillEnd
+
+#skill ByrnabasTornadoLightningPlayer
+#set ByrnabasTornadoLightningPlayer
+#flags auto
+#mods
+#skillEnd
+
+#skill ByrnabasLightningPlayer
+#set ByrnabasLightningPlayer
+#flags auto
+#mods
+#skillEnd
+
+#skill StormhuntPlayer
+#set StormhuntPlayer
+#flags auto
+#mods
+#skillEnd
+
+#skill StormshroudPlayer
+#set StormshroudPlayer
+#flags auto
+#mods
+#skillEnd
+
+#skill DemonMagusPlayer
+#set DemonMagusPlayer
+#flags auto
+#mods
+#skillEnd
+
+#skill SupportDemonMagusPlayer
+#set SupportDemonMagusPlayer
+#mods
+#skillEnd
+
+#skill CommandInfernalHoundPlayer
+#set CommandInfernalHoundPlayer
+#flags auto
+#mods
+#skillEnd
+
+#skill SquireCompanionPlayer
+#set SquireCompanionPlayer
+#flags auto
+#mods
+#skillEnd
+
+#skill SquireCompanionSupport
+#set SquireCompanionSupport
+#mods
+#skillEnd
+
+#skill SuspendInTimePlayer
+#set SuspendInTimePlayer
+#flags auto
+#mods
+#skillEnd
+
+#from item
+#skill Melee1HSwordPlayer
+#set Melee1HSwordPlayer
+#flags auto
+#mods
+#set MeleeReadiedSlashPlayer
+#flags auto
+#mods
+#set MeleeReadiedSlashBloodPlayer
+#flags auto
+#mods
+#set MeleeReadiedSlashSandPlayer
+#flags auto
+#mods
+#skillEnd
+
+#from item
+#skill Melee2HSwordPlayer
+#set Melee2HSwordPlayer
+#flags auto
+#mods
+#set MeleeReadiedSlashPlayer
+#flags auto
+#mods
+#set MeleeReadiedSlashBloodPlayer
+#flags auto
+#mods
+#set MeleeReadiedSlashSandPlayer
+#flags auto
+#mods
+#skillEnd
+
+#from item
+#skill MeleeSwordShieldPlayer
+#set Melee1HSwordPlayer
+#flags auto
+#mods
+#set MeleeReadiedSlashPlayer
+#flags auto
+#mods
+#set MeleeReadiedSlashBloodPlayer
+#flags auto
+#mods
+#set MeleeReadiedSlashSandPlayer
+#flags auto
+#mods
+#skillEnd
+
+#from item
+#skill MeleeSwordSwordPlayer
+#set MeleeSwordSwordPlayer
+#flags auto
+#mods
+#set MeleeReadiedSlashPlayer
+#flags auto
+#mods
+#set MeleeReadiedSlashBloodPlayer
+#flags auto
+#mods
+#set MeleeReadiedSlashSandPlayer
+#flags auto
+#mods
+#skillEnd
+
+#skill TasaliosChargePlayer
+#set TasaliosChargePlayer
+#flags auto
+#mods
+#set TasaliosChargePlayerImplosion
+#flags auto
+#mods
+#set TasaliosChargePlayerExplosion
+#flags auto
+#mods
+#skillEnd
+
+#skill TearThroughRealityPlayer
+#set TearThroughRealityPlayer
+#flags auto
+#mods
+#set TearThroughRealityFakeIgnitePlayer
+#flags auto
+#mods
+#skillEnd
+
+#skill CulturalBannerVaalPlayer
+#set CulturalBannerVaalPlayer
+#flags auto
+#mods
+#skillEnd
+
+#skill CulturalBannerVaalBloodPoolPlayer
+#set CulturalBannerVaalBloodPoolPlayer
+#flags auto
+#mods
+#skillEnd
+
+#skill ExplodeVoidIllusionPlayer
+#set ExplodeVoidIllusionPlayer
+#flags auto
+#mods
+#skillEnd
+
+#skill WarmthPlayer
+#set WarmthPlayer
+#flags auto
+#mods
+#skillEnd
+
+#noGem
+#skill UniqueWitheringPresencePlayer
+#set UniqueWitheringPresencePlayer
+#flags auto
+#mods
+#skillEnd
+
+#skill SupportSoleraisSpitePlayer
+#set SupportSoleraisSpitePlayer
+#mods
+#skillEnd
+
+#skill SoleraisSpiteOrbPlayer
+#set SoleraisSpiteOrbPlayer
+#flags auto
+#mods
+#skillEnd
+
+#skill BastionOfLightPlayer
+#set BastionOfLightPlayer
+#flags auto
+#mods
+#skillEnd
+
+#skill WeaponmasterTriggeredBladePillarPlayer
+#set WeaponmasterTriggeredBladePillarPlayer
+#flags auto
+#mods
+#set TriggeredBladePillarZapPlayer
+#flags auto
+#mods
+#skillEnd
+
+#skill TriggeredSandDiskBloodGroundPlayer
+#set TriggeredSandDiskBloodGroundPlayer
+#flags auto
+#mods
+#skillEnd
+
+#skill WeaponmasterBloodLossReservationPlayer
+#set WeaponmasterBloodLossReservationPlayer
+#flags auto
+#mods
+#skillEnd
+
+#skill CommandSquireLeapSlamPlayer
+#skillEnd
+
+#skill CommandSquireShieldWallPlayer
+#skillEnd
+
+#skill CommandSquireWarcryPlayer
+#skillEnd
+
+#skill BrinerotConduitPlayer
+#set BrinerotConduitPlayer
+#flags auto
+#mods
+#set BrinerotConduitImpactExplosionPlayer
+#flags auto
+#mods
+#skillEnd
+
+#skill BrinerotLivingLightningPlayer
+#set BrinerotLivingLightningPlayer
+#flags auto
+#mods
+#skillEnd
+
+#skill BrinerotLivingLightningZapPlayer
+#set BrinerotLivingLightningZapPlayer
+#flags auto
+#mods
+#skillEnd
+
+#skill BrinerotArcingLightningPlayer
+#set BrinerotArcingLightningPlayer
+#flags auto
+#mods
+#skillEnd
+
+#skill EmpoweredMedallionPlayer
+#set EmpoweredMedallionPlayer
+#flags auto
+#mods
+#skillEnd
+
+#skill EternalScreamsPlayer
+#set EternalScreamsPlayer
+#flags auto
+#mods
+#skillEnd
+
+#skill RedbladeForgePlayer
+#set RedbladeForgePlayer
+#flags auto
+#mods
+#set RedbladeForgeImpactExplosionPlayer
+#flags auto
+#mods
+#skillEnd
+
+#skill RedbladeForgeFlarePlayer
+#set RedbladeForgeFlarePlayer
+#flags auto
+#mods
+#skillEnd
+
+#skill RedbladeForgeEruptionPlayer
+#set RedbladeForgeEruptionPlayer
+#flags auto
+#mods
+#skillEnd
+
+#skill EngulfedInDarknessFromHitWithChaosSkillsPlayer
+#set EngulfedInDarknessFromHitWithChaosSkillsPlayer
+#flags auto
+#mods
+#skillEnd
+
+#skill HolyflameLinkPlayer
+#set HolyflameLinkPlayer
+#flags auto
+#mods
+#skillEnd
+
+#skill RedirectionPlayer
+#set RedirectionPlayer
+#flags auto
+#mods
+#skillEnd
+
+#skill ReflectionPlayer
+#set ReflectionPlayer
+#flags auto
+#mods
+#skillEnd
+
+#noGem
+#skill UniqueRendingDashPlayer
+#set UniqueRendingDashPlayer
+#flags auto
+#mods
+#skillEnd
+
+#skill SandDiskPlayer
+#set WeaponmasterEncrustSandDiskPlayer
+#flags auto
+#mods
+#skillEnd
+
+#skill MutewindTempestPlayer
+#set MutewindTempestPlayer
+#flags auto
+#mods
+#set MutewindTempestImpactExplosionPlayer
+#flags auto
+#mods
+#skillEnd
+
+#skill MutewindTempestSnowballPlayer
+#set MutewindTempestSnowballPlayer
+#flags auto
+#mods
+#skillEnd
+
+#skill TriggeredThunderousImpactPlayer
+#set TriggeredThunderousImpactPlayer
+#flags auto
+#mods
+#skillEnd
+
+#skill WerewolfPackPlayer
+#set WerewolfPackPlayer
+#flags auto
+#mods
+#skillEnd
+end

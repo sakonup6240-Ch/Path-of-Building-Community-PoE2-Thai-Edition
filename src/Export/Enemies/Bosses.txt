@@ -1,0 +1,7 @@
+-- Path of Building
+--
+-- Boss Data
+-- Boss data (c) Grinding Gear Games
+--
+return function(bosses)
+end

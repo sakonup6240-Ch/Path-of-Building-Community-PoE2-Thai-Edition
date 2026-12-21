@@ -1,0 +1,13 @@
+-- Item data (c) Grinding Gear Games
+return function(itemBases)
+
+#type Charm
+#baseMatch Metadata/Items/Flasks/FourCharm
+
+#type Flask
+#subType Life
+#baseMatch Metadata/Items/Flasks/FourFlaskLife
+
+#subType Mana
+#baseMatch Metadata/Items/Flasks/FourFlaskMana
+end

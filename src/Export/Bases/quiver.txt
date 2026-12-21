@@ -1,0 +1,6 @@
+-- Item data (c) Grinding Gear Games
+return function(itemBases)
+
+#type Quiver
+#baseMatch BaseType Metadata/Items/Quivers/AbstractQuiver
+end

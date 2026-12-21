@@ -1,0 +1,469 @@
+-- Path of Building
+--
+-- Minion active skills
+-- Skill data (c) Grinding Gear Games
+--
+return function(skills, mod, flag, skill)
+---@cast mod SkillModFunction
+#skill MeleeAtAnimationSpeed
+#set MeleeAtAnimationSpeed
+#flags auto
+#mods
+#skillEnd
+
+#skill MinionMelee
+#set MinionMelee
+#flags auto
+#mods
+#skillEnd
+
+#skill MinionMeleeStep
+#set MinionMeleeStep
+#flags auto
+#mods
+#skillEnd
+
+#skill MinionMeleeBow
+#set MinionMeleeBow
+#flags auto
+#mods
+#skillEnd
+
+#skill GasShotSkeletonSniperMinion
+#set GasShotSkeletonSniperMinion
+#flags auto
+#mods
+#set GasShotCloudSkeletonSniperMinion
+#flags auto -projectile
+#mods
+#set GasShotCloudExplodeSkeletonSniperMinion
+#flags auto -projectile
+#mods
+#skillEnd
+
+#skill BoneshatterBruteMinion
+#set BoneshatterBruteMinion
+#flags auto
+#mods
+#set BoneshatterShockwaveBruteMinion
+#flags auto -melee
+#mods
+#skillEnd
+
+#skill ShatteringRoarSkeletalBruteMinion
+#set ShatteringRoarSkeletalBruteMinion
+#flags auto
+#mods
+#skillEnd
+
+#skill ArcSkeletonMageMinion
+#set ArcSkeletonMageMinion
+#flags auto
+#mods
+#skillEnd
+
+#skill DeathStormSkeletonStormMageMinion
+#set DeathStormSkeletonStormMageMinion
+#flags auto -duration
+#mods
+#skillEnd
+
+#skill FrostBoltSkeletonMageMinion
+#set FrostBoltSkeletonMageMinion
+#flags auto
+#mods
+#set FrostBoltSkeletonMageMinionExplosion
+#flags auto
+#mods
+#skillEnd
+
+#skill IceArmourSkeletonMageMinion
+#set IceArmourSkeletonMageMinion
+#flags auto
+#mods
+#skillEnd
+
+#skill HealSkeletonClericMinion Heal Buff
+#set HealSkeletonClericMinion
+#flags auto
+#mods
+#skillEnd
+
+#skill FireBombSkeletonMinion
+#set FireBombSkeletonMinion
+#flags auto
+#mods
+#set FireBombBurningGroundSkeletonMinion
+#flags auto
+#mods
+#skillEnd
+
+#skill DestructiveLinkSkeletonBombadierMinion
+#set DestructiveLinkSkeletonBombadierMinion
+#flags auto
+#mods
+#skillEnd
+
+#skill EnrageSkeletonReaverMinion
+#set EnrageSkeletonReaverMinion
+#flags auto
+#mods
+#skillEnd
+
+#skill GAAncestralJadeHulkLeapImpact Leap Slam
+#set GAAncestralJadeHulkLeapImpact
+#flags auto
+#mods
+#skillEnd
+
+#skill TCAncestralLeagueKaruiHulk Shield Charge
+#set TCAncestralLeagueKaruiHulk
+#flags auto
+#mods
+#skillEnd
+
+#skill MPSAncestralTotemSpiritSoulCasterProjectile Projectile Spell
+#set MPSAncestralTotemSpiritSoulCasterProjectile
+#flags auto
+#mods
+#skillEnd
+
+skills["MinionInstability"] = {
+	name = "Minion Instability",
+	hidden = true,
+	skillTypes = { [SkillType.Damage] = true, },
+	qualityStats = {
+	},
+	levels = {
+		[1] = { levelRequirement = 0, },
+	},
+	preDamageFunc = function(activeSkill, output)
+		local skillData = activeSkill.skillData
+		skillData.FireBonusMin = output.Life * skillData.selfFireExplosionLifeMultiplier
+		skillData.FireBonusMax = output.Life * skillData.selfFireExplosionLifeMultiplier
+	end,
+	statSets = {
+		[1] = {
+			label = "Minion Instability",
+			incrementalEffectiveness = 0,
+			statDescriptionScope = "skill_stat_descriptions",
+			baseFlags = {
+			},
+			baseMods = {
+				skill("selfFireExplosionLifeMultiplier", 0.01, { type = "Multiplier", var = "MinionInstabilityBaseDamage" }),
+				skill("showAverage", true),
+			},
+			constantStats = {
+			},
+			stats = {
+			},
+			levels = {
+				[1] = { },
+			},
+		},
+	}
+}
+
+#addSkillTypes Melee MeleeSingleTarget Area
+#skill GAAnimateWeaponMaceSlam Mace Slam
+#set GAAnimateWeaponMaceSlam
+#flags auto
+#mods
+#skillEnd
+
+#addSkillTypes Melee MeleeSingleTarget Area
+#skill DTTAnimateWeaponSpearDashStabImpact Spear Dash
+#set DTTAnimateWeaponSpearDashStabImpact
+#flags auto
+#mods
+#skillEnd
+
+#addSkillTypes Melee MeleeSingleTarget Area
+#skill GAAnimateWeaponQuarterstaffSweep Quarterstaff Sweep
+#set GAAnimateWeaponQuarterstaffSweep
+#flags auto
+#mods
+#skillEnd
+
+#addSkillTypes Melee MeleeSingleTarget Area
+#skill GAManifestWeaponTalismanRake Talisman Rake
+#set GAManifestWeaponTalismanRake
+#flags auto
+#mods
+#skillEnd
+
+#skill RavenousSwarmAttack Attack
+#set RavenousSwarmAttack
+#flags auto
+#mods
+#skillEnd
+
+#skill LivingLightningZapAttack Living Bolt (Attack)
+#set LivingLightningZapAttack
+#flags auto
+#baseMod skill("timeOverride", 0.001, { type = "Multiplier", var = "LivingLightningAttackTime" })
+#mods
+#skillEnd
+
+#skill LivingLightningZapSpell Living Bolt (Spell)
+#set LivingLightningZapSpell
+#flags auto
+#baseMod skill("timeOverride", 0.001, { type = "Multiplier", var = "LivingLightningAttackTime" })
+#mods
+#skillEnd
+
+#skill LivingLightningZapAttackTwo Living Bolt (Attack)
+#set LivingLightningZapAttackTwo
+#flags auto
+#baseMod skill("timeOverride", 0.001, { type = "Multiplier", var = "LivingLightningAttackTime" })
+#mods
+#skillEnd
+
+#skill LivingLightningZapSpellTwo Living Bolt (Spell)
+#set LivingLightningZapSpellTwo
+#flags auto
+#baseMod skill("timeOverride", 0.001, { type = "Multiplier", var = "LivingLightningAttackTime" })
+#mods
+#skillEnd
+
+#skill DeathFromAboveDaemonMinion
+#set DeathFromAboveDaemonMinion
+#flags auto
+statMap = {
+	["death_from_above_number_of_volleys"] = {
+		skill("dpsMultiplier", nil),
+	},
+},
+#mods
+#skillEnd
+
+#skill HyenaCompanionMelee
+#set HyenaCompanionMelee
+#flags auto
+#mods
+#skillEnd
+
+#skill MeleeAtAnimationSpeedWolfCompanion
+#set MeleeAtAnimationSpeed
+#flags auto
+#mods
+#skillEnd
+
+#skill WolfLeapAttackMinion
+#set WolfLeapAttackMinion
+#flags auto
+#mods
+#skillEnd
+
+#skill CorpseBeetleExplode
+#set CorpseBeetleExplode
+#flags auto
+#mods
+#skillEnd
+
+#skill WaterBubbleWaterDjinn
+#set WaterBubbleWaterDjinn
+#flags auto -spell
+#mods
+#skillEnd
+
+#skill ChilledGroundBurstWaterDjinn
+#set ChilledGroundBurstWaterDjinn
+#flags auto
+#mods
+#skillEnd
+
+#skill ESRechargeForceRestartWaterDjinn
+#set ESRechargeForceRestartWaterDjinn
+#flags auto -spell
+#mods
+#skillEnd
+
+#skill ChilledGroundOasisConvertWaterDjinn
+#set ChilledGroundOasisConvertWaterDjinn
+#flags auto -spell
+#mods
+#skillEnd
+
+#skill PassiveTriggeredManaWaveWaterDjinn
+#set PassiveTriggeredManaWaveWaterDjinn
+#flags auto -spell
+#mods
+#skillEnd
+
+#skill LivingBombFireDjinn
+#set LivingBombFireDjinn
+#flags auto
+#mods
+#skillEnd
+
+#skill FireRuneFireDjinn
+#set FireRuneFireDjinn
+#flags auto
+#mods
+#set FireRuneHazardFireDjinn
+#flags auto
+#mods
+#set FireRuneTornadoFireDjinn
+#flags auto
+#mods
+#skillEnd
+
+#skill MeteorFireDjinn
+#set MeteorFireDjinn
+#flags auto
+#mods
+#set MeteorFireDjinnWave
+#flags auto
+#mods
+#skillEnd
+
+#skill MassFusilladeFireDjinn
+#set MassFusilladeFireDjinn
+#flags auto area
+#mods
+#set MassFusilladeExplodeFireDjinn
+#flags auto
+#mods
+#skillEnd
+
+#skill FlameSliceFireDjinn
+#set FlameSliceFireDjinn
+#flags auto
+#mods
+#skillEnd
+
+#skill KnifeThrowSandDjinn
+#set KnifeThrowSandDjinn
+#flags auto
+#mods
+#set KnifeThrowSandDjinnCascade
+#flags auto
+#mods
+#skillEnd
+
+#skill ExplosiveTeleportSandDjinn
+#set ExplosiveTeleportSandDjinn
+#flags auto -duration
+#mods
+#set ExplosiveTeleportCloneSandDjinn
+#flags auto -duration
+#mods
+#skillEnd
+
+#skill HandSlamSandDjinn
+#set HandSlamSandDjinn
+#flags auto
+#mods
+#skillEnd
+
+#skill ApplyTangmazuSwarmAuraPlayer
+#set ApplyTangmazuSwarmAuraPlayer
+#flags auto
+statMap = {
+	["flock_damage_over_time_+%_final_per_tangmazu_raven_in_owners_flock"] = {
+		mod("Damage", "MORE", nil, ModFlag.Dot, 0, { type = "Multiplier", var = "MistRavenCount", actor = "parent" }),
+	},
+	["flock_area_of_effect_+%_final_per_tangmazu_raven_in_owners_flock"] = {
+		mod("AreaOfEffect", "MORE", nil, 0, 0, { type = "Multiplier", var = "MistRavenCount", actor = "parent" }),
+	},
+},
+#mods
+#skillEnd
+
+#skill TangmazuMadFlightMinion
+#set TangmazuMadFlightMinion
+#flags auto duration
+#mods
+#skillEnd
+
+#skill AzmerianSwarmAttack
+#set AzmerianSwarmAttack
+#flags auto
+#mods
+#skillEnd
+
+#skill MeleeAtAnimationSpeedWolfPackleader
+#set WolfPackleaderMeleeAtAnimationSpeed
+#flags auto
+#mods
+#skillEnd
+
+#skill WolfPackleaderDashAttack Dash
+#set WolfPackleaderDashAttack
+#flags auto
+#mods
+#skillEnd
+
+#skill WolfPackleaderLungeBite Bite
+#set WolfPackleaderLungeBite
+#flags auto
+#mods
+#skillEnd
+
+#skill GreatHuntPackleaderMinion
+#set GreatHuntPackleaderMinion
+#flags auto melee
+#mods
+#skillEnd
+
+#skill CompanionBearMaul
+#set CompanionBearMaul
+#flags auto
+#mods
+#skillEnd
+
+#skill CompanionBearSlam
+#set CompanionBearSlam
+#flags auto
+#mods
+#skillEnd
+
+#skill CompanionBearLeapImpact Leap Slam
+#set CompanionBearLeapImpact
+#flags auto melee
+#mods
+#skillEnd
+
+#skill GSWardboundMinionBlast Cold Spell
+#set GSWardboundMinionBlast
+#flags auto
+#mods
+#skillEnd
+
+skills["InfernalLegion"] = {
+	name = "Infernal Legion",
+	hidden = true,
+	skillTypes = { [SkillType.Damage] = true, },
+	qualityStats = {
+	},
+	levels = {
+		[1] = { levelRequirement = 0, },
+	},
+	statSets = {
+		[1] = {
+			label = "Infernal Legion",
+			incrementalEffectiveness = 0,
+			statDescriptionScope = "skill_stat_descriptions",
+			baseFlags = {
+				fakeHit = true,
+			},
+			baseMods = {
+				mod("IgniteStacks", "OVERRIDE", 1),
+				mod("EnemyIgniteChance", "BASE", 100),
+				flag("NeverCrit"),
+				mod("IgniteFireHitDamage", "OVERRIDE", 1, 0, 0, { type = "Multiplier", var = "InfernalLegionBaseDamage" }),
+				skill("radius", 1, { type = "Multiplier", var = "InfernalLegionRadius" }),
+			},
+			constantStats = {
+			},
+			stats = {
+			},
+			levels = {
+				[1] = { },
+			},
+		},
+	}
+}
+
+end
