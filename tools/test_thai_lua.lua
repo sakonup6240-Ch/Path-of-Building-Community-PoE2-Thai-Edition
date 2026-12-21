@@ -127,7 +127,18 @@ local expectedEn = table.concat({
 
 assertEq(enItem, expectedEn, "Full real official PoE2 Thai Rare item reverse translation")
 
--- 6. Non-Thai English item passes through completely untouched
+-- 6. Range Stat Mods (Unique/Rare DB), Inline Color Configs & Dynamic Tooltip/Comparison Phrases
+assertEq(i18n.TranslateTooltipLine("+(40-60) to maximum Life"), "พลังชีวิตสูงสุด +(40-60)", "Range single-arg stat")
+assertEq(i18n.TranslateTooltipLine("Adds (10-15) to (20-30) Fire Damage"), "เสริมความเสียหาย ไฟ (10-15) ถึง (20-30)", "Range two-arg stat")
+assertEq(i18n.T("Are you always on Full ^xE05030Life?"), "พลังชีวิตเต็มตลอดเวลาหรือไม่?", "Config label with inline color code")
+assertEq(i18n.TranslateTooltipLine("^7Equipping this item will give you:"), "^7การสวมใส่ไอเทมนี้จะให้ผล:", "Item compare header")
+assertEq(i18n.TranslateTooltipLine("Requires Level 42, 50 Str, 30 Dex"), "เงื่อนไข: เลเวล 42, ความแข็งแกร่ง 50, ความคล่องแคล่ว 30", "Requirements dynamic line")
+assertEq(i18n.TranslateTooltipLine("Grants Skill: Level 14 Fireball"), "มอบสกิล: เลเวล 14 บอลไฟ", "Grants Skill dynamic line")
+assertEq(i18n.TranslateTooltipLine("  +12.5% Total DPS (+1,234.5)"), "  +12.5% DPS รวม (+1,234.5)", "Comparison delta stat line")
+assertEq(i18n.TranslateTooltipLine("3 points to allocate"), "ใช้ 3 แต้มในการอัป", "Passive allocate count")
+assertEq(i18n.TranslateTooltipLine("Cast Time: 0.70 sec"), "เวลาร่าย: 0.70 วินาที", "Cast time dynamic line")
+
+-- 7. Non-Thai English item passes through completely untouched
 local plainEn = "Rarity: Normal\nRuby Ring\n--------\n+20% to Fire Resistance (implicit)"
 assertEq(i18n.TranslateThaiItemToEnglish(plainEn), plainEn, "English item passthrough")
 

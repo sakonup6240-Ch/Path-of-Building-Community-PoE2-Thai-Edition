@@ -274,12 +274,13 @@ function EditClass:Draw(viewPort, noTooltip)
 	local textY = y + 2
 	local textHeight = self.lineHeight or (height - 4)
 	if self.prompt then
+		local dispPrompt = i18n and i18n.T(self.prompt) or self.prompt
 		if not enabled then
-			DrawString(textX, textY, "LEFT", textHeight, self.font, self.disableCol..self.prompt)
+			DrawString(textX, textY, "LEFT", textHeight, self.font, self.disableCol..dispPrompt)
 		else
-			DrawString(textX, textY, "LEFT", textHeight, self.font, self.textCol..self.prompt..":")
+			DrawString(textX, textY, "LEFT", textHeight, self.font, self.textCol..dispPrompt..":")
 		end
-		textX = textX + DrawStringWidth(textHeight, self.font, self.prompt) + textHeight/2
+		textX = textX + DrawStringWidth(textHeight, self.font, dispPrompt) + textHeight/2
 	end
 	if enabled and mOver and not noTooltip then
 		SetDrawLayer(nil, 100)
@@ -296,7 +297,8 @@ function EditClass:Draw(viewPort, noTooltip)
 	if not enabled or not self.hasFocus then
 		if self.buf == '' and self.placeholder then
 			SetDrawColor(self.disableCol)
-			DrawString(-self.controls.scrollBarH.offset, -self.controls.scrollBarV.offset, "LEFT", textHeight, self.font, self.placeholder)
+			local dispPlaceholder = i18n and i18n.T(self.placeholder) or self.placeholder
+			DrawString(-self.controls.scrollBarH.offset, -self.controls.scrollBarV.offset, "LEFT", textHeight, self.font, dispPlaceholder)
 		else
 			SetDrawColor(self.inactiveCol)
 			if self.inactiveText then

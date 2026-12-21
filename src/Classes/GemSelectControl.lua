@@ -536,7 +536,8 @@ function GemSelectClass:Draw(viewPort, noTooltip)
 		SetDrawLayer(nil, 5)
 		if self.dpsBuilder then
 			SetDrawColor(0.75, 0.75, 0.75)
-			DrawString(x + width - 4, y, "RIGHT_X", height - 2, "VAR", "Sorting " .. self.sortPercentage)
+			local sortLbl = (i18n and i18n.IsThai()) and "กำลังเรียง " or "Sorting "
+			DrawString(x + width - 4, y, "RIGHT_X", height - 2, "VAR", sortLbl .. self.sortPercentage)
 		end
 		local cursorX, cursorY = GetCursorPos()
 		self.hoverSel = mOverComp == "DROP" and math.floor((cursorY - y - height + scrollBar.offset) / (height - 4)) + 1
@@ -564,7 +565,17 @@ function GemSelectClass:Draw(viewPort, noTooltip)
 					SetDrawColor(colorCodes.INTELLIGENCE)
 				end
 			end
-			local gemText = gemData and gemData.name or "<No matches>"
+			local gemText
+			if gemData then
+				if i18n and i18n.IsThai() then
+					local thGem = i18n.LookupGameThai(gemData.name)
+					gemText = thGem or gemData.name
+				else
+					gemText = gemData.name
+				end
+			else
+				gemText = i18n and i18n.T("<No matches>") or "<No matches>"
+			end
 			DrawString(0, y, "LEFT", height - 4, "VAR", gemText)
 			if gemData then
 				if gemData.grantedEffect.support and self.sortCache.canSupport[gemId] and self.sortCache.dpsColor[gemId] ~= "" then

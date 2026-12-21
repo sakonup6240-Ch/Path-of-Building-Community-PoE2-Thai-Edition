@@ -53,3 +53,5 @@ runtime/SimpleGraphic/Screenshots
 
 # Thai Edition local extractor cache
 tools/.cache/
+__pycache__/
+*.pyc

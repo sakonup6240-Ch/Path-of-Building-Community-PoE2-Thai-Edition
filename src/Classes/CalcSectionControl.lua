@@ -524,18 +524,19 @@ function CalcSectionClass:DrawContent(drawX, startLineY, drawWidth, actor, viewP
 		DrawImage(nil, drawX + 2, lineY, drawWidth - 4, 2)
 
 		-- Label
+		local secLabel = (subSec.label and i18n) and i18n.T(subSec.label) or (subSec.label or "")
 		if not enabled then
 			local lx = isOverlay and drawX + 4 or drawX + 3
-			DrawString(lx, lineY + 3, "LEFT", 16, "VAR BOLD", "^8"..(subSec.label or ""))
+			DrawString(lx, lineY + 3, "LEFT", 16, "VAR BOLD", "^8"..secLabel)
 		else
 			local lx = isOverlay and drawX + 4 or drawX + 3
 			local textColor = "^7"
-			if not isOverlay and (self.calcsTab:SearchMatch(subSec.label) or subSec.collapsed and self:HasCollapsedSearchMatch(i)) then
+			if not isOverlay and (self.calcsTab:SearchMatch(subSec.label) or (secLabel ~= subSec.label and self.calcsTab:SearchMatch(secLabel)) or subSec.collapsed and self:HasCollapsedSearchMatch(i)) then
 				textColor = colorCodes.HIGHLIGHT
 			end
-			DrawString(lx, lineY + 3, "LEFT", 16, "VAR BOLD", textColor..(subSec.label or "")..":")
+			DrawString(lx, lineY + 3, "LEFT", 16, "VAR BOLD", textColor..secLabel..":")
 			if subSec.data.extra then
-				local ex = lx + DrawStringWidth(16, "VAR BOLD", subSec.label) + (isOverlay and 12 or 10)
+				local ex = lx + DrawStringWidth(16, "VAR BOLD", secLabel) + (isOverlay and 12 or 10)
 				DrawString(ex, lineY + 3, "LEFT", 16, "VAR", "^7"..formatCalcStr(subSec.data.extra, actor))
 			end
 		end
@@ -571,15 +572,17 @@ function CalcSectionClass:DrawContent(drawX, startLineY, drawWidth, actor, viewP
 					if not isOverlay then
 						local textColor = rowData.color or "^7"
 						if rowData.label then
+							local dispRowLabel = i18n and i18n.T(rowData.label) or rowData.label
 							SetDrawColor(rowData.bgCol or "^0")
 							DrawImage(nil, drawX + 2, lineY + 2, 130, 18)
-							if self.calcsTab:SearchMatch(rowData.label) then
+							if self.calcsTab:SearchMatch(rowData.label) or (dispRowLabel ~= rowData.label and self.calcsTab:SearchMatch(dispRowLabel)) then
 								textColor = colorCodes.HIGHLIGHT
 							end
-							DrawString(drawX + 132, lineY + 2, "RIGHT_X", 16, "VAR", textColor..rowData.label.."^7:")
+							DrawString(drawX + 132, lineY + 2, "RIGHT_X", 16, "VAR", textColor..dispRowLabel.."^7:")
 						end
 					elseif rowData.label then
-						DrawString(drawX + 132, lineY + 2, "RIGHT_X", 16, "VAR", "^7"..rowData.label.."^7:")
+						local dispRowLabel = i18n and i18n.T(rowData.label) or rowData.label
+						DrawString(drawX + 132, lineY + 2, "RIGHT_X", 16, "VAR", "^7"..dispRowLabel.."^7:")
 					end
 					for _, colData in ipairs(rowData) do
 						local cellX = isOverlay and (drawX + (colData.xOffset or 134)) or colData.x

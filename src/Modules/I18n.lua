@@ -205,6 +205,93 @@ function i18n.TranslateStatLineThai(enLine)
 	return nil
 end
 
+local function stripPoBEscapes(str)
+	if not str then return "" end
+	return (str:gsub("%^[xX]%x%x%x%x%x%x", ""):gsub("%^%d", ""))
+end
+
+-- Dynamic UI/Tooltip phrases commonly generated at runtime with numbers or names
+local function translateDynamicTooltipPhrase(core)
+	-- 1. Comparison headers (hovering Passive nodes, Items, Gems)
+	if core == "Equipping this item will give you:" then return "การสวมใส่ไอเทมนี้จะให้ผล:" end
+	if core == "Removing this item will give you:" then return "การถอดไอเทมนี้จะให้ผล:" end
+	if core == "Allocating this node will give you:" then return "การอัปโนดนี้จะให้ผล:" end
+	if core == "Unallocating this node will give you:" then return "การถอดโนดนี้จะให้ผล:" end
+	if core == "Selecting this gem will give you:" then return "การเลือกเจมนี้จะให้ผล:" end
+	if core == "Activating this skill will give you:" then return "การเปิดใช้สกิลนี้จะให้ผล:" end
+	if core == "Deactivating this skill will give you:" then return "การปิดใช้สกิลนี้จะให้ผล:" end
+	if core == "Activating this flask will give you:" then return "การกดใช้ขวดยานี้จะให้ผล:" end
+	if core == "Currently allocated" then return "อัปแล้ว" end
+	if core == "Not allocated" then return "ยังไม่ได้อัป" end
+
+	local slotName = s_match(core, "^Equipping this item in (.+) will give you:$")
+	if slotName then
+		local slotTh = i18n.ui[slotName] or i18n.game[slotName] or slotName
+		return "การสวมใส่ไอเทมนี้ในช่อง " .. slotTh .. " จะให้ผล:"
+	end
+
+	local replaceTarget = s_match(core, "^Replacing (.+) with this item will give you:$")
+	if replaceTarget then
+		return "การเปลี่ยน " .. replaceTarget .. " เป็นไอเทมนี้จะให้ผล:"
+	end
+
+	-- 2. Passive tree point counts
+	local ptsAlloc = s_match(core, "^(%d+) points? to allocate$")
+	if ptsAlloc then return "ใช้ " .. ptsAlloc .. " แต้มในการอัป" end
+	local ptsRefund = s_match(core, "^(%d+) points? to refund$")
+	if ptsRefund then return "ได้คืน " .. ptsRefund .. " แต้มเมื่อถอด" end
+
+	-- 3. Requirements line (e.g., "Requires Level 42, 50 Str, 30 Dex")
+	local reqRest = s_match(core, "^Requires (.+)$")
+	if reqRest then
+		local thReq = reqRest
+			:gsub("Level (%d+)", "เลเวล %1")
+			:gsub("(%d+) Str", "ความแข็งแกร่ง %1")
+			:gsub("(%d+) Dex", "ความคล่องแคล่ว %1")
+			:gsub("(%d+) Int", "ความฉลาด %1")
+		return "เงื่อนไข: " .. thReq
+	end
+
+	-- 4. Grants Skill & Allocates Notable
+	local gsLvl, gsName = s_match(core, "^Grants Skill: Level (%d+) (.+)$")
+	if gsLvl and gsName then
+		local gsTh = i18n.LookupGameThai(gsName) or gsName
+		return "มอบสกิล: เลเวล " .. gsLvl .. " " .. gsTh
+	end
+	local allocName = s_match(core, "^Allocates (.+)$")
+	if allocName then
+		local allocTh = i18n.LookupGameThai(allocName) or allocName
+		return "มอบโนด " .. allocTh
+	end
+
+	-- 5. Gem Level / Cooldown / Cast Time
+	local maxLvl = s_match(core, "^Level (%d+) %(Max%)$")
+	if maxLvl then return "เลเวล " .. maxLvl .. " (สูงสุด)" end
+	local plainLvl = s_match(core, "^Level (%d+)$")
+	if plainLvl then return "เลเวล " .. plainLvl end
+
+	local castSec = s_match(core, "^Cast Time: (.+) sec$")
+	if castSec then return "เวลาร่าย: " .. castSec .. " วินาที" end
+	local cdSec = s_match(core, "^Cooldown Time: (.+) sec$")
+	if cdSec then return "คูลดาวน์: " .. cdSec .. " วินาที" end
+	local atkSpd = s_match(core, "^Attack Speed: (.+) of base$")
+	if atkSpd then return "ความเร็วโจมตี: " .. atkSpd .. " ของพื้นฐาน" end
+	local atkDmg = s_match(core, "^Attack Damage: (.+) of base$")
+	if atkDmg then return "ความเสียหายโจมตี: " .. atkDmg .. " ของพื้นฐาน" end
+
+	-- 6. Comparison delta lines like "  +12.5% Total DPS (+1,234.5)" or "Total DPS: +12.5%"
+	local leadSp, deltaVal, statLbl, tailRest = s_match(core, "^(%s*)([%+%-]?[%d,%.]+%%?)%s+([^%(]+)(.*)$")
+	if deltaVal and statLbl then
+		local cleanStat = statLbl:gsub("%s+$", "")
+		local statTh = i18n.ui[cleanStat] or i18n.game[cleanStat]
+		if statTh then
+			return leadSp .. deltaVal .. " " .. statTh .. (tailRest ~= "" and (" " .. tailRest:gsub("^%s+", "")) or "")
+		end
+	end
+
+	return nil
+end
+
 -- General UI label translator (respects current language; preserves PoB color escapes)
 function i18n.T(text)
 	if type(text) ~= "string" or text == "" or i18n.lang ~= "th" then
@@ -230,6 +317,20 @@ function i18n.T(text)
 		local baseTh = i18n.ui[base] or i18n.game[base]
 		if baseTh then
 			translated = baseTh .. ":"
+		end
+	end
+
+	-- Fallback: strip inline color codes (common in ConfigOptions like "Are you always on Full ^xE05030Life?")
+	if not translated and core:find("^", 1, true) then
+		local stripped = stripPoBEscapes(core)
+		local strippedTh = i18n.ui[stripped] or i18n.game[stripped]
+		if strippedTh then
+			translated = strippedTh
+		elseif stripped:sub(-1) == ":" then
+			local baseTh = i18n.ui[stripped:sub(1, -2)] or i18n.game[stripped:sub(1, -2)]
+			if baseTh then
+				translated = baseTh .. ":"
+			end
 		end
 	end
 
@@ -262,6 +363,9 @@ function i18n.TranslateTooltipLine(line)
 	end
 
 	local translated = i18n.TranslateStatLineThai(core)
+	if not translated then
+		translated = translateDynamicTooltipPhrase(core)
+	end
 	if not translated then
 		-- Handle "Key: Value" lines commonly shown in Item/Gem tooltips (e.g., "Quality: +20%")
 		local k, v = s_match(core, "^([^:]+):%s*(.+)$")

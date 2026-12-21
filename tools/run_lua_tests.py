@@ -48,6 +48,8 @@ def main() -> int:
         POB_DIR / "src" / "Classes" / "CheckBoxControl.lua",
         POB_DIR / "src" / "Classes" / "DropDownControl.lua",
         POB_DIR / "src" / "Classes" / "SectionControl.lua",
+        POB_DIR / "src" / "Classes" / "CalcSectionControl.lua",
+        POB_DIR / "src" / "Classes" / "ListControl.lua",
         POB_DIR / "src" / "Classes" / "PopupDialog.lua",
         POB_DIR / "src" / "Classes" / "TextListControl.lua",
         POB_DIR / "src" / "Classes" / "PassiveTreeView.lua",
