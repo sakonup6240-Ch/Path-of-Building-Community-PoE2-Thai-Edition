@@ -19,13 +19,27 @@ i18n = {
 	statStaticEnToTh = {},
 	statStaticThToEn = {},
 	statDynamic = {},
-	-- Fast bucketed index for dynamic stat templates (keyed by normalised anchor word)
-	statDynamicByFirstWord = {},
-	statDynamicFallback = {},
+	-- Fast O(1) skeleton hash indexes for dynamic stat templates (forward EN->TH & reverse TH->EN)
+	statBySkeleton = {},
+	statReverseBySkeleton = {},
 	_cache = {},
 	_cacheCount = 0,
-	_maxCache = 12000,
+	_statCache = {},
+	_statCacheCount = 0,
+	_maxCache = 24000,
 }
+
+local function toStatSkeleton(str)
+	-- Normalise placeholders ({0}, {1}) and numbers/ranges (58, -12.5, (40-60), +25) -> "#"
+	-- so any stat line hashes directly in O(1) to the 1-3 matching template rules.
+	return (str
+		:gsub("{%d+}", "#")
+		:gsub("%([%+%-]?%d+%.?%d*%-%d+%.?%d*%)", "#")
+		:gsub("%d+%.?%d*", "#")
+		:gsub("[%+%-%s]*#", "#"))
+end
+
+i18n.ToStatSkeleton = toStatSkeleton
 
 local function safeLoadTable(modPath)
 	if PLoadModule then
@@ -70,20 +84,24 @@ function i18n.Load()
 		i18n.statDynamic = stats.dynamic or {}
 	end
 
-	i18n.statDynamicByFirstWord = {}
-	i18n.statDynamicFallback = {}
+	i18n.statBySkeleton = {}
+	i18n.statReverseBySkeleton = {}
 	for _, rule in ipairs(i18n.statDynamic) do
-		local anchor = extractAnchorWord(rule.en)
-		if anchor then
-			local bucket = i18n.statDynamicByFirstWord[anchor]
-			if not bucket then
-				bucket = {}
-				i18n.statDynamicByFirstWord[anchor] = bucket
-			end
-			t_insert(bucket, rule)
-		else
-			t_insert(i18n.statDynamicFallback, rule)
+		local enSkel = toStatSkeleton(rule.en)
+		local enBucket = i18n.statBySkeleton[enSkel]
+		if not enBucket then
+			enBucket = {}
+			i18n.statBySkeleton[enSkel] = enBucket
 		end
+		t_insert(enBucket, rule)
+
+		local thSkel = toStatSkeleton(rule.th)
+		local thBucket = i18n.statReverseBySkeleton[thSkel]
+		if not thBucket then
+			thBucket = {}
+			i18n.statReverseBySkeleton[thSkel] = thBucket
+		end
+		t_insert(thBucket, rule)
 	end
 
 	i18n.ClearCache()
@@ -92,6 +110,8 @@ end
 function i18n.ClearCache()
 	i18n._cache = {}
 	i18n._cacheCount = 0
+	i18n._statCache = {}
+	i18n._statCacheCount = 0
 end
 
 function i18n.IsThai()
@@ -166,43 +186,38 @@ function i18n.LookupGameThai(enText)
 end
 
 -- Translate an English stat / modifier line to Thai (always returns Thai or nil if unmatched)
+-- Uses O(1) skeleton hash lookup + positive/negative memoization so searching 3,000+ passive nodes is instant.
 function i18n.TranslateStatLineThai(enLine)
 	if type(enLine) ~= "string" or enLine == "" then
 		return nil
 	end
-	local exact = i18n.statStaticEnToTh[enLine] or i18n.game[enLine] or i18n.ui[enLine]
-	if exact then
-		return exact
+
+	local cached = i18n._statCache[enLine]
+	if cached ~= nil then
+		return cached or nil
 	end
 
-	-- Match against bucketed dynamic stat templates using words present in enLine
-	local triedBuckets = {}
-	for word in enLine:gmatch("[A-Za-z][A-Za-z]+") do
-		if #word >= 3 then
-			local lw = word:lower()
-			if not triedBuckets[lw] then
-				triedBuckets[lw] = true
-				local bucket = i18n.statDynamicByFirstWord[lw]
-				if bucket then
-					for _, rule in ipairs(bucket) do
-						local captures = { s_match(enLine, rule.enPat) }
-						if captures[1] ~= nil then
-							return formatTemplateWithArgs(rule.th, captures, rule.enOrder)
-						end
-					end
+	local result = i18n.statStaticEnToTh[enLine] or i18n.game[enLine] or i18n.ui[enLine]
+	if not result then
+		local skel = toStatSkeleton(enLine)
+		local bucket = i18n.statBySkeleton[skel]
+		if bucket then
+			for i = 1, #bucket do
+				local rule = bucket[i]
+				local captures = { s_match(enLine, rule.enPat) }
+				if captures[1] ~= nil then
+					result = formatTemplateWithArgs(rule.th, captures, rule.enOrder)
+					break
 				end
 			end
 		end
 	end
 
-	for _, rule in ipairs(i18n.statDynamicFallback) do
-		local captures = { s_match(enLine, rule.enPat) }
-		if captures[1] ~= nil then
-			return formatTemplateWithArgs(rule.th, captures, rule.enOrder)
-		end
+	if i18n._statCacheCount < i18n._maxCache then
+		i18n._statCache[enLine] = result or false
+		i18n._statCacheCount = i18n._statCacheCount + 1
 	end
-
-	return nil
+	return result
 end
 
 local function stripPoBEscapes(str)

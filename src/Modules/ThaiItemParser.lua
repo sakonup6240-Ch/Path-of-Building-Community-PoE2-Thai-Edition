@@ -83,11 +83,15 @@ local function translateModLineToEnglish(line, i18nRef)
 		return exact .. enTag
 	end
 
-	-- 2. Dynamic stat template reverse match
-	for _, rule in ipairs(i18nRef.statDynamic) do
-		local captures = { s_match(core, rule.thPat) }
-		if captures[1] ~= nil then
-			return formatEnTemplate(rule.en, captures, rule.thOrder) .. enTag
+	-- 2. Dynamic stat template reverse match (O(1) skeleton hash lookup)
+	local revBucket = i18nRef.statReverseBySkeleton and i18nRef.ToStatSkeleton and i18nRef.statReverseBySkeleton[i18nRef.ToStatSkeleton(core)]
+	if revBucket then
+		for i = 1, #revBucket do
+			local rule = revBucket[i]
+			local captures = { s_match(core, rule.thPat) }
+			if captures[1] ~= nil then
+				return formatEnTemplate(rule.en, captures, rule.thOrder) .. enTag
+			end
 		end
 	end
 

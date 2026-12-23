@@ -142,4 +142,29 @@ assertEq(i18n.TranslateTooltipLine("Cast Time: 0.70 sec"), "เวลาร่�
 local plainEn = "Rarity: Normal\nRuby Ring\n--------\n+20% to Fire Resistance (implicit)"
 assertEq(i18n.TranslateThaiItemToEnglish(plainEn), plainEn, "English item passthrough")
 
-print(string.format("[PASS] All LuaJIT Thai tests passed! (GameStrings=%d, DynamicStats=%d)", gsCount, #i18n.statDynamic))
+-- 8. Performance benchmark: simulate translating 10,000 passive tree stat lines (mixed matched + unmatched)
+local benchLines = {
+	"+10 to Strength",
+	"+58 to maximum Life",
+	"15% increased Attack Speed",
+	"Adds 12 to 24 Fire Damage",
+	"+(40-60) to maximum Life",
+	"20% increased Physical Damage with Two Handed Melee Weapons",
+	"Some custom passive line that has no dynamic template 99%",
+	"+12% to Fire Resistance",
+	"10% increased Movement Speed",
+	"25% increased Critical Hit Chance",
+}
+local t0 = os.clock()
+for i = 1, 10000 do
+	-- Use unique numbers on first 2000 calls to measure cold skeleton lookup, then warm cache
+	local line = benchLines[(i % #benchLines) + 1]
+	if i <= 2000 then
+		line = line:gsub("10", tostring(i), 1)
+	end
+	i18n.TranslateStatLineThai(line)
+end
+local elapsedMs = (os.clock() - t0) * 1000
+assertTrue(elapsedMs < 150, string.format("10k passive stat translations must be <150ms, took %.1fms", elapsedMs))
+
+print(string.format("[PASS] All LuaJIT Thai tests passed! (GameStrings=%d, DynamicStats=%d, 10k bench=%.1fms)", gsCount, #i18n.statDynamic, elapsedMs))

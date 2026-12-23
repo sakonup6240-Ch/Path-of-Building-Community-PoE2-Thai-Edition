@@ -899,6 +899,7 @@ function PassiveTreeViewClass:Draw(build, viewPort, inputEvents)
 			return searchWords
 		end
 		self.searchParams = prepSearch(self.searchStr)
+		self.searchHasThai = (i18n and i18n.IsThaiText(self.searchStr)) or false
 
 		for nodeId, node in pairs(spec.nodes) do
 			self.searchStrResults[nodeId] = #self.searchParams > 0 and self:DoesNodeMatchSearchParams(build, node)
@@ -1599,13 +1600,18 @@ function PassiveTreeViewClass:DoesNodeMatchSearchParams(build, node)
 		return false
 	end
 
-	-- Check node name (EN and Thai bilingual search)
+	-- Check node name (EN and cached Thai bilingual search)
 	err, needMatches = PCall(search, node.dn:lower(), needMatches)
 	if err then return false end
-	if #needMatches > 0 and i18n then
-		local thName = i18n.LookupGameThai(node.dn)
+	if #needMatches > 0 and self.searchHasThai and i18n then
+		local thName = node._thSearchName
+		if thName == nil then
+			local lookedUp = i18n.LookupGameThai(node.dn)
+			thName = lookedUp and lookedUp:lower() or false
+			node._thSearchName = thName
+		end
 		if thName then
-			err, needMatches = PCall(search, thName:lower(), needMatches)
+			err, needMatches = PCall(search, thName, needMatches)
 			if err then return false end
 		end
 	end
@@ -1613,7 +1619,7 @@ function PassiveTreeViewClass:DoesNodeMatchSearchParams(build, node)
 		return true
 	end
 
-	-- Check node description (EN and Thai bilingual search)
+	-- Check node description (EN and cached Thai bilingual search)
 	if not node.sd then
 		ConPrintf("Node %d has no sd", node.id)
 	else
@@ -1621,13 +1627,6 @@ function PassiveTreeViewClass:DoesNodeMatchSearchParams(build, node)
 			-- Check display text first
 			err, needMatches = PCall(search, line:lower(), needMatches)
 			if err then return false end
-			if #needMatches > 0 and i18n then
-				local thLine = i18n.TranslateStatLineThai(line)
-				if thLine then
-					err, needMatches = PCall(search, thLine:lower(), needMatches)
-					if err then return false end
-				end
-			end
 			if #needMatches == 0 then
 				return true
 			end
@@ -1639,6 +1638,27 @@ function PassiveTreeViewClass:DoesNodeMatchSearchParams(build, node)
 					if #needMatches == 0 then
 						return true
 					end
+				end
+			end
+		end
+		if #needMatches > 0 and self.searchHasThai and i18n then
+			local thSd = node._thSearchSd
+			if thSd == nil then
+				local parts = {}
+				for _, line in ipairs(node.sd) do
+					local thLine = i18n.TranslateStatLineThai(line)
+					if thLine then
+						parts[#parts + 1] = thLine:lower()
+					end
+				end
+				thSd = (#parts > 0) and table.concat(parts, "\n") or false
+				node._thSearchSd = thSd
+			end
+			if thSd then
+				err, needMatches = PCall(search, thSd, needMatches)
+				if err then return false end
+				if #needMatches == 0 then
+					return true
 				end
 			end
 		end
