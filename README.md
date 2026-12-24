@@ -1,63 +1,61 @@
-# Path of Building 2 Community
-## Welcome to Path of Building 2, an offline build planner for Path of Exile 2!
+# Path of Building Community (PoE2) — Thai Edition 🇹🇭
 
-<p float="middle">
-  <img alt="Tree tab" src="https://github.com/user-attachments/assets/225bf25f-1ac4-4639-b280-565a24d2a2fc" width="48%" />
-  <img alt="Items tab" src="https://github.com/user-attachments/assets/de8e6dc0-1e1a-46c5-b8a4-18877e67d48d" width="48%" />
-</p>
+โปรแกรมคำนวณบิลด์ **Path of Building Community สำหรับ Path of Exile 2** ฉบับภาษาไทย โดยยังคง Engine คำนวณและรูปแบบ Build Code (`pobb.in` / XML) เป็นภาษาอังกฤษมาตรฐาน 100% ใช้ร่วมกับผู้เล่นทั่วโลกได้ทันที
 
-## Download
-Head over to the [Releases](https://github.com/PathOfBuildingCommunity/PathOfBuilding-PoE2/releases) page to download the install wizard or portable zip.
+---
 
-## Features
-* Comprehensive offence + defence calculations:
-  * Calculate your skill DPS, damage over time, life/mana/ES totals and much more!
-  * Can factor in auras, buffs, charges, curses, monster resistances and more, to estimate your effective DPS
-  * Also calculates life/mana reservations
-  * Shows a summary of character stats in the side bar, as well as a detailed calculations breakdown tab which can show you how the stats were derived
-  * Supports all skills and support gems, and most passives and item modifiers
-    * Throughout the program, supported modifiers will show in blue and unsupported ones in red
-  * Full support for minions
-  * Support for party play and support builds
-* Passive skill tree planner:
-  * Support for jewels including most radius/conversion and timeless jewels
-  * Features alternate path tracing (mouse over a sequence of nodes while holding shift, then click to allocate them all)
-  * Fully integrated with the offence/defence calculations; see exactly how each node will affect your character!
-  * Can import PathOfExile.com and PoEPlanner.com passive tree links; links shortened with PoEURL.com also work
-* Skill planner:
-  * Add any number of main or supporting skills to your build
-  * Supporting skills (auras, curses, buffs) can be toggled on and off
-  * Automatically applies Socketed Gem modifiers from the item a skill is socketed into
-  * Automatically applies support gems granted by items
-* Item planner:
-  * Add items from in game by copying and pasting them straight into the program!
-  * Automatically adds quality to non-corrupted items
-  * Search the trade site for the most impactful items
-  * Fully integrated with the offence/defence calculations; see exactly how much of an upgrade a given item is!
-  * Contains a searchable database of all uniques that are currently in game (and some that aren't yet!)
-    * You can choose the modifier rolls when you add a unique to your build
-    * Includes all league-specific items and legacy variants
-  * Features an item crafting system:
-    * You can select from any of the game's base item types
-    * You can select prefix/suffix modifiers from lists
-    * Custom modifiers can be added, with Master and Essence modifiers available
-  * Also contains a database of rare item templates:
-    * Allows you to create rare items for your build to approximate the gear you will be using
-    * Choose which modifiers appear on each item, and the rolls for each modifier, to suit your needs
-    * Has templates that should cover the majority of builds
-* Other features:
-  * You can import passive tree, items, and skills from existing characters
-  * Share builds with other users by generating a share code
-  * Automatic updating; most updates will only take a couple of seconds to apply
+## ⬇️ ดาวน์โหลดและเริ่มใช้งาน (สำหรับผู้เล่นทั่วไป)
 
-## Changelog
-You can find the full version history [here](CHANGELOG.md).
+ไม่ต้องติดตั้ง Python, Git หรือโปรแกรมเสริมใดๆ โหลดไฟล์เดียวแตกไฟล์เล่นได้เลย:
 
-## Contribute
-You can find instructions on how to contribute code and bug reports [here](CONTRIBUTING.md).
+### 👉 [**ดาวน์โหลด PathOfBuilding-PoE2-Thai-Portable.zip (เวอร์ชันล่าสุด)**](https://github.com/sakonup6240-Ch/Path-of-Building-Community-PoE2-Thai-Edition/releases/latest/download/PathOfBuilding-PoE2-Thai-Portable.zip)
 
-## Licence
-[MIT](https://opensource.org/licenses/MIT)
+*(หรือเลือกดูทุกเวอร์ชันได้ที่หน้า [Releases](https://github.com/sakonup6240-Ch/Path-of-Building-Community-PoE2-Thai-Edition/releases))*
 
-For 3rd-party licences, see [LICENSE](LICENSE.md).
-The licencing information is considered to be part of the documentation.
+### วิธีใช้งานใน 3 ขั้นตอน
+1. **ดาวน์โหลด** ไฟล์ `PathOfBuilding-PoE2-Thai-Portable.zip` จากลิงก์ด้านบน
+2. **แตกไฟล์ (Extract)** ออกมาไว้ในโฟลเดอร์ใดก็ได้ (เช่น `D:\PoB2-Thai\`) — *อย่าดับเบิลคลิกรันจากข้างในไฟล์ `.zip` โดยตรง*
+3. ดับเบิลคลิกไฟล์ **`Path of Building-PoE2.exe`** เพื่อเปิดโปรแกรมได้เลย
+   - *หมายเหตุ*: หาก Windows SmartScreen แจ้งเตือน "Windows protected your PC" (เนื่องจากเป็นโปรแกรมคอมไพล์เองที่ไม่ได้ซื้อใบรับรอง) ให้กด **More info** → **Run anyway**
+
+---
+
+## ✨ ฟีเจอร์หลัก
+
+- **คำแปลภาษาไทยตรงตามเกมจริง (Official Thai)** — ดึงข้อมูลโดยตรงจากไฟล์เกม Path of Exile 2 (Passive Skill Tree, สกิล, เจมเสริม, ไอเทม, ยูนิค, ม็อดทั้งหมด)
+- **เรนเดอร์ภาษาไทยคมชัดไม่ซ้อนทับ** — ใช้เอนจิน Windows DirectWrite พร้อมฟอนต์ `Noto Sans Thai` ในตัว สระ/วรรณยุกต์ไม่ลอยและตัดคำไทยถูกต้อง
+- **สลับภาษา `TH ↔ EN` ทันที** — กดปุ่ม **`ภาษา: ไทย (TH)`** ที่มุมล่างซ้าย (จดจำค่าไว้ใน `Settings.xml`)
+- **กด `Alt` ค้างเพื่อแอบดูภาษาอังกฤษ** — ชี้เมาส์บนสกิลทรี / เจม / ไอเทม แล้วกด `Alt` ค้างไว้เพื่อเทียบคำอธิบายต้นฉบับภาษาอังกฤษได้ตลอดเวลา
+- **ค้นหา 2 ภาษา ลื่นไหลไม่หน่วง** — ค้นหาในสกิลทรีและเจมได้ทั้งภาษาไทยและภาษาอังกฤษพร้อมกัน (ใช้ O(1) Index + Cache)
+- **ก๊อปปี้ไอเทมจากเกมภาษาไทยมาวางได้ทันที (`Ctrl+C` → `Ctrl+V`)** — แปลงไอเทมภาษาไทยกลับเป็นรูปแบบมาตรฐานอังกฤษให้คำนวณอัตโนมัติในหน้า Items
+- **ใช้ร่วมกับ `pobb.in` ได้ 100%** — นำเข้า/ส่งออกโค้ดบิลด์ข้ามกับ PoB2 ภาษาอังกฤษได้โดยไม่เพี้ยน
+- **ป้องกันการอัพเดททับภาษาไทย** — โหมด Portable ปิด Auto-Update จากต้นฉบับให้แล้ว และมีปุ่ม **`อัพเดท (GitHub)`** มุมล่างซ้ายเพื่อเช็คเวอร์ชันใหม่
+
+### วิธีย้ายบิลด์เมื่ออัพเดทเวอร์ชันใหม่
+เพียงแตกไฟล์เวอร์ชันใหม่ลงโฟลเดอร์ใหม่ แล้วคัดลอกโฟลเดอร์ **`Builds/`** และไฟล์ **`Settings.xml`** จากโฟลเดอร์เดิมมาวางทับครับ
+
+---
+
+## 🛠️ สำหรับผู้พัฒนา / ผู้ดูแลโปรเจกต์
+
+ดูรายละเอียดโครงสร้างโค้ด, การดึงข้อมูลภาษาไทยใหม่เมื่อเกมอัพเดท (`tools/extract_thai_data.py`), และการทดสอบ LuaJIT (`tools/run_lua_tests.py`) ได้ที่ [README_THAI.md](README_THAI.md)
+
+### วิธีออกเวอร์ชันใหม่บน GitHub Releases (อัตโนมัติใน 1 คลิก)
+1. *(เมื่อเกม PoE2 มีแพตช์ใหม่)* อัพเดทข้อมูลภาษาไทย:
+   ```powershell
+   python tools/extract_thai_data.py --game-dir auto
+   python tools/test_extractor.py
+   python tools/run_lua_tests.py
+   ```
+2. Push การเปลี่ยนแปลงขึ้น `main` แล้วสร้าง Tag รูปแบบ `v*-thai*` (เช่น `v0.27.0-thai.2`):
+   ```powershell
+   git tag v0.27.0-thai.2
+   git push origin v0.27.0-thai.2
+   ```
+   *(หรือไปที่แท็บ **Actions** → **Build & Release PoB2 Thai Portable** → กด **Run workflow**)*
+3. GitHub Actions จะคอมไพล์ `SimpleGraphic.dll` ภาษาไทย รันชุดทดสอบ แพ็กไฟล์ `PathOfBuilding-PoE2-Thai-Portable.zip` และเผยแพร่ขึ้นหน้า **Releases** ให้อัตโนมัติ
+
+---
+
+## 📜 สัญญาอนุญาต (License)
+อ้างอิงจาก [Path of Building Community (PoE2)](https://github.com/PathOfBuildingCommunity/PathOfBuilding-PoE2) ภายใต้สัญญาอนุญาต [MIT License](LICENSE.md)

@@ -68,6 +68,10 @@ function launch:OnInit()
 			end
 		end
 	end
+	if self.versionBranch == "thai-portable" then
+		-- Portable Thai Edition: disable upstream auto-update so Thai files are never overwritten
+		self.thaiPortable = true
+	end
 	if localManXML and not self.versionBranch and not self.versionPlatform then
 		-- Looks like a remote manifest, so we're probably running from a repository
 		-- Enable dev mode to disable updates and set user path to be the script path
@@ -93,7 +97,7 @@ function launch:OnInit()
 		end
 	end
 
-	if not self.devMode and not firstRunFile then
+	if not self.devMode and not self.thaiPortable and not firstRunFile then
 		-- Run a background update check if developer mode is off
 		self:CheckForUpdate(true)
 	end
@@ -142,7 +146,7 @@ function launch:OnFrame()
 		DrawString(0, screenH/2, "CENTER", 24, "FIXED", self.doRestart)
 		Restart()
 	end
-	if not self.devMode and (GetTime() - self.lastUpdateCheck) > 1000*60*60*12 then
+	if not self.devMode and not self.thaiPortable and (GetTime() - self.lastUpdateCheck) > 1000*60*60*12 then
 		-- Do an update check every 12 hours if the user keeps the program open
 		self:CheckForUpdate(true)
 	end
@@ -165,7 +169,7 @@ function launch:OnKeyDown(key, doubleClick)
 			profiling = true
 		end
 	elseif key == "u" and IsKeyDown("CTRL") then
-		if not self.devMode then
+		if not self.devMode and not self.thaiPortable then
 			self:CheckForUpdate()
 		end
 	elseif key == "PRINTSCREEN" and IsKeyDown("CTRL") then
@@ -346,7 +350,7 @@ function launch:ApplyUpdate(mode)
 end
 
 function launch:CheckForUpdate(inBackground)
-	if self.updateCheckRunning then
+	if self.thaiPortable or self.updateCheckRunning then
 		return
 	end
 	self.updateCheckBackground = inBackground

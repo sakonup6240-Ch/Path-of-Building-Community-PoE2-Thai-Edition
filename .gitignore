@@ -51,7 +51,8 @@ runtime/SimpleGraphic/Screenshots
 .emmyrc.json
 .luarc.json
 
-# Thai Edition local extractor cache
+# Thai Edition local extractor cache & portable builds
 tools/.cache/
+dist/
 __pycache__/
 *.pyc

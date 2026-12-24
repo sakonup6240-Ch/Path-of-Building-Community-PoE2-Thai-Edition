@@ -1,0 +1,181 @@
+name: Build & Release PoB2 Thai Portable
+
+on:
+  push:
+    tags:
+      - 'v*-thai*'
+  workflow_dispatch:
+    inputs:
+      tag_name:
+        description: 'Release tag name (e.g. v0.27.0-thai.1)'
+        required: true
+        default: 'v0.27.0-thai.1'
+      release_title:
+        description: 'Optional custom Release title'
+        required: false
+        default: ''
+
+permissions:
+  contents: write
+
+jobs:
+  build_dll:
+    name: Build Thai SimpleGraphic.dll (x64)
+    runs-on: windows-latest
+    env:
+      VCPKG_DEFAULT_BINARY_CACHE: ${{ github.workspace }}/vcpkg-cache
+      VCPKG_BINARY_SOURCES: 'clear;files,${{ github.workspace }}/vcpkg-cache,readwrite'
+      VCPKG_DEFAULT_TRIPLET: x64-windows-release
+      VCPKG_TARGET_TRIPLET: x64-windows-release
+      VCPKG_INSTALLED_DIR: ${{ github.workspace }}/vcpkg_installed/
+      INST_DIR: ${{ github.workspace }}/install-prefix
+      GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+    steps:
+      - name: Checkout SimpleGraphic Thai branch
+        uses: actions/checkout@v7
+        with:
+          ref: simplegraphic-thai
+          submodules: "recursive"
+
+      - name: Append short commit sha to CFG_VERSION_NUM in config.h
+        shell: powershell
+        run: |
+          $file = 'config.h'
+          $short = (git rev-parse --short HEAD)
+          (Get-Content $file -Raw) -replace '(#define\s+CFG_VERSION_NUM\s+"[^"]*)(")', "`$1-$short`$2" | Set-Content $file
+
+      - name: Prepare vcpkg cache directory
+        shell: powershell
+        run: mkdir -Force "${{ env.VCPKG_DEFAULT_BINARY_CACHE }}"
+
+      - name: Cache vcpkg dependencies
+        uses: actions/cache@v6
+        with:
+          path: ${{ env.VCPKG_DEFAULT_BINARY_CACHE }}
+          key: vcpkg-${{ runner.os }}-${{ hashFiles('vcpkg.json', 'vcpkg-configuration.json') }}-${{ github.run_id }}
+          restore-keys: |
+            vcpkg-${{ runner.os }}-${{ hashFiles('vcpkg.json', 'vcpkg-configuration.json') }}-
+            vcpkg-${{ runner.os }}-
+
+      - name: Bootstrap vcpkg
+        shell: powershell
+        run: .\vcpkg\bootstrap-vcpkg.bat
+
+      - name: Configure CMake
+        uses: threeal/cmake-action@v2.1.0
+        with:
+          source-dir: "."
+          build-dir: "build"
+          generator: "Visual Studio 18 2026"
+          options: CMAKE_TOOLCHAIN_FILE=vcpkg/scripts/buildsystems/vcpkg.cmake CMAKE_INSTALL_PREFIX=${{ env.INST_DIR }} VCPKG_INSTALLED_DIR=${{ env.VCPKG_INSTALLED_DIR }} VCPKG_TARGET_TRIPLET=${{ env.VCPKG_TARGET_TRIPLET }}
+          run-build: false
+
+      - name: Build SimpleGraphic.dll
+        run: cmake --build build --config Release -t INSTALL
+
+      - name: Upload Thai DLL bundle
+        uses: actions/upload-artifact@v7
+        with:
+          name: thai-dll-bundle
+          path: "${{ env.INST_DIR }}/*.dll"
+
+  package_and_release:
+    name: Package Portable ZIP & Publish GitHub Release
+    needs: build_dll
+    runs-on: windows-latest
+    env:
+      GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+    steps:
+      - name: Checkout PoB2 Thai Edition
+        uses: actions/checkout@v7
+
+      - name: Setup Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+
+      - name: Download Thai DLL bundle
+        uses: actions/download-artifact@v7
+        with:
+          name: thai-dll-bundle
+          path: dist/thai-dll
+
+      - name: Run extractor and LuaJIT tests
+        shell: powershell
+        run: |
+          python tools/test_extractor.py
+          python tools/run_lua_tests.py
+
+      - name: Resolve release tag and version
+        id: meta
+        shell: powershell
+        run: |
+          if ("${{ github.event_name }}" -eq "push" -and "${{ github.ref_type }}" -eq "tag") {
+            $tag = "${{ github.ref_name }}"
+          } else {
+            $tag = "${{ inputs.tag_name }}"
+          }
+          $ver = $tag.TrimStart('v')
+          $title = "${{ inputs.release_title }}"
+          if ([string]::IsNullOrWhiteSpace($title)) {
+            $title = "Path of Building (PoE2) Thai Edition $tag"
+          }
+          "tag=$tag" | Out-File -FilePath $env:GITHUB_OUTPUT -Append -Encoding utf8
+          "version=$ver" | Out-File -FilePath $env:GITHUB_OUTPUT -Append -Encoding utf8
+          "title=$title" | Out-File -FilePath $env:GITHUB_OUTPUT -Append -Encoding utf8
+          Write-Host "Tag: $tag | Version: $ver | Title: $title"
+
+      - name: Build Portable ZIP
+        shell: powershell
+        run: |
+          python tools/build_portable_zip.py `
+            --dll-dir dist/thai-dll `
+            --version "${{ steps.meta.outputs.version }}" `
+            --output dist/PathOfBuilding-PoE2-Thai-Portable.zip
+
+      - name: Upload Portable ZIP workflow artifact
+        uses: actions/upload-artifact@v7
+        with:
+          name: PathOfBuilding-PoE2-Thai-Portable-${{ steps.meta.outputs.tag }}
+          path: dist/PathOfBuilding-PoE2-Thai-Portable.zip
+
+      - name: Generate Thai Release Notes
+        shell: powershell
+        run: |
+          $tag = "${{ steps.meta.outputs.tag }}"
+          $notes = @'
+## Path of Building Community (PoE2) — Thai Edition (__TAG__)
+
+เวอร์ชัน **Portable พร้อมใช้งานทันที** (ไม่ต้องติดตั้ง Python หรือโปรแกรมเสริมใดๆ)
+
+### วิธีใช้งาน (3 ขั้นตอน)
+1. ดาวน์โหลดไฟล์ **`PathOfBuilding-PoE2-Thai-Portable.zip`** ด้านล่าง
+2. **แตกไฟล์ (.zip)** ออกมาไว้ในโฟลเดอร์ที่ต้องการ (เช่น `D:\PoB2-Thai\`)
+3. ดับเบิลคลิก **`Path of Building-PoE2.exe`** เพื่อเริ่มใช้งานได้เลย
+   *(หาก Windows SmartScreen เตือน ให้กด **More info** → **Run anyway**)*
+
+### จุดเด่นของเวอร์ชันนี้
+- **ภาษาไทยครบทั้งเกม** — แปลจากไฟล์เกม Official Thai ของ Path of Exile 2 โดยตรง (สกิลทรี, สกิล, ไอเทม, ม็อด, UI)
+- **สลับภาษา `TH / EN` ได้ทันที** ที่ปุ่มมุมล่างซ้าย และ **กด `Alt` ค้าง** ขณะชี้ Tooltip เพื่อดูต้นฉบับภาษาอังกฤษ
+- **ค้นหาสกิลทรีและเจมได้ 2 ภาษา** (ไทย + อังกฤษ) ลื่นไหลไม่หน่วง
+- **ก๊อปปี้ไอเทมจากเกมภาษาไทย (`Ctrl+C` → `Ctrl+V`)** มาวางคำนวณในหน้า Items ได้เลย
+- **แชร์โค้ดบิลด์ (`pobb.in` / XML)** ร่วมกับเวอร์ชันภาษาอังกฤษได้ 100%
+- **ป้องกันการอัพเดททับภาษาไทย** — ปิด Auto-Update จากต้นฉบับให้เรียบร้อย (ถ้าอัพเดทเวอร์ชันใหม่ แค่ก๊อปปี้โฟลเดอร์ `Builds/` และ `Settings.xml` ย้ายมาได้เลย)
+'@
+          $notes = $notes.Replace('__TAG__', $tag)
+          [System.IO.File]::WriteAllText((Join-Path (Get-Location) "dist\release-notes.md"), $notes, [System.Text.UTF8Encoding]::new($false))
+
+      - name: Publish GitHub Release
+        shell: powershell
+        run: |
+          $tag = "${{ steps.meta.outputs.tag }}"
+          $title = "${{ steps.meta.outputs.title }}"
+          $zip = "dist/PathOfBuilding-PoE2-Thai-Portable.zip"
+          $notes = "dist/release-notes.md"
+          gh release view $tag 2>$null
+          if ($LASTEXITCODE -eq 0) {
+            gh release edit $tag --title $title --notes-file $notes --latest
+            gh release upload $tag $zip --clobber
+          } else {
+            gh release create $tag $zip --target "${{ github.sha }}" --title $title --notes-file $notes --latest
+          }

@@ -1,7 +1,5 @@
 name: Create new installer
 on:
-  release:
-    types: [published]
   workflow_dispatch:
     inputs:
       tag_name:

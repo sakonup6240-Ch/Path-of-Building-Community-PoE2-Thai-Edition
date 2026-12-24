@@ -245,20 +245,28 @@ function main:Init()
 		return launch.updateAvailable and launch.updateAvailable ~= "none"
 	end
 	self.controls.checkUpdate = new("ButtonControl"):ButtonControl({ "BOTTOMLEFT", self.anchorMain, "BOTTOMLEFT" }, { 0, -24, 140, 20 }, "", function()
-		launch:CheckForUpdate()
+		if launch.thaiPortable then
+			OpenURL("https://github.com/sakonup6240-Ch/Path-of-Building-Community-PoE2-Thai-Edition/releases")
+		else
+			launch:CheckForUpdate()
+		end
 	end)
 	self.controls.checkUpdate.shown = function()
 		return not launch.devMode and (not launch.updateAvailable or launch.updateAvailable == "none")
 	end
 	self.controls.checkUpdate.label = function()
+		if launch.thaiPortable then
+			return (i18n and i18n.IsThai()) and "อัพเดท (GitHub)" or "Updates (GitHub)"
+		end
 		return launch.updateCheckRunning and launch.updateProgress or "Check for Update"
 	end
+	self.controls.checkUpdate.tooltipText = launch.thaiPortable and "เปิดหน้า GitHub Releases เพื่อดาวน์โหลด PoB2 ภาษาไทยเวอร์ชันล่าสุด\n(ปิดการอัพเดทอัตโนมัติจากต้นฉบับเพื่อป้องกันไฟล์ภาษาไทยถูกเขียนทับ)" or nil
 	self.controls.checkUpdate.enabled = function()
 		return not launch.updateCheckRunning
 	end
 	self.controls.forkLabel = new("LabelControl"):LabelControl({ "BOTTOMLEFT", self.anchorMain, "BOTTOMLEFT" }, { 148, -26, 0, 16 }, "")
 	self.controls.forkLabel.label = function()
-		return "^8PoB Community Fork"
+		return launch.thaiPortable and "^8PoB2 Thai Edition" or "^8PoB Community Fork"
 	end
 	self.controls.versionLabel = new("LabelControl"):LabelControl({ "BOTTOMLEFT", self.anchorMain, "BOTTOMLEFT" }, { 148, -2, 0, 16 }, "")
 	self.controls.versionLabel.label = function()
