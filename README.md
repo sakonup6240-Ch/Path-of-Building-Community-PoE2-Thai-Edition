@@ -36,26 +36,5 @@
 
 ---
 
-## 🛠️ สำหรับผู้พัฒนา / ผู้ดูแลโปรเจกต์
-
-ดูรายละเอียดโครงสร้างโค้ด, การดึงข้อมูลภาษาไทยใหม่เมื่อเกมอัพเดท (`tools/extract_thai_data.py`), และการทดสอบ LuaJIT (`tools/run_lua_tests.py`) ได้ที่ [README_THAI.md](README_THAI.md)
-
-### วิธีออกเวอร์ชันใหม่บน GitHub Releases (อัตโนมัติใน 1 คลิก)
-1. *(เมื่อเกม PoE2 มีแพตช์ใหม่)* อัพเดทข้อมูลภาษาไทย:
-   ```powershell
-   python tools/extract_thai_data.py --game-dir auto
-   python tools/test_extractor.py
-   python tools/run_lua_tests.py
-   ```
-2. Push การเปลี่ยนแปลงขึ้น `main` แล้วสร้าง Tag รูปแบบ `v*-thai*` (เช่น `v0.27.0-thai.2`):
-   ```powershell
-   git tag v0.27.0-thai.2
-   git push origin v0.27.0-thai.2
-   ```
-   *(หรือไปที่แท็บ **Actions** → **Build & Release PoB2 Thai Portable** → กด **Run workflow**)*
-3. GitHub Actions จะคอมไพล์ `SimpleGraphic.dll` ภาษาไทย รันชุดทดสอบ แพ็กไฟล์ `PathOfBuilding-PoE2-Thai-Portable.zip` และเผยแพร่ขึ้นหน้า **Releases** ให้อัตโนมัติ
-
----
-
 ## 📜 สัญญาอนุญาต (License)
 อ้างอิงจาก [Path of Building Community (PoE2)](https://github.com/PathOfBuildingCommunity/PathOfBuilding-PoE2) ภายใต้สัญญาอนุญาต [MIT License](LICENSE.md)
