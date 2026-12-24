@@ -142,6 +142,66 @@ assertEq(i18n.TranslateTooltipLine("Cast Time: 0.70 sec"), "เวลาร่�
 local plainEn = "Rarity: Normal\nRuby Ring\n--------\n+20% to Fire Resistance (implicit)"
 assertEq(i18n.TranslateThaiItemToEnglish(plainEn), plainEn, "English item passthrough")
 
+-- 7b. Real PoE2 Thai client clipboard quirks: ความหายาก, ZWSP (\u200B), single-line Requires,
+--     official Grants Skill order ("บอลไฟ เลเวล 14"), English "(implicit)" tag, and Magic item base matching
+local zwsp = "\226\128\139"
+local realPoe2Item = table.concat({
+	"ชนิดไอเทม: ไม้พลองวรยุทธ์",
+	"ความหายาก: แรร์",
+	"พายุ" .. zwsp .. "คลั่ง",
+	"Ruby Ring" .. zwsp,
+	"--------",
+	"ค่าคุณภาพ: +20% (augmented)",
+	"โอกาสบล็อค: 26%",
+	"จำนวนครั้งการโจมตีต่อวินาที: 1.45 (augmented)",
+	"เวลารีโหลด: 0.75 วิ",
+	"--------",
+	"ต้องการ: เลเวล 65, 118 ความแข็งแกร่ง, 56 ความฉลาด (ไม่ตรงตามเงื่อนไข)",
+	"--------",
+	"รู: S S",
+	"--------",
+	"ให้สกิล: " .. (i18n.game["Fireball"] or "บอลไฟ") .. " เลเวล 14",
+	"--------",
+	i18n.TranslateStatLineThai("+24% to Fire Resistance") .. " (implicit)",
+	"--------",
+	"ถูกสะท้อน",
+	"พิสุทธิ์",
+}, "\r\n")
+
+local realPoe2En = i18n.TranslateThaiItemToEnglish(realPoe2Item)
+local expectedRealPoe2En = table.concat({
+	"Item Class: Quarterstaves",
+	"Rarity: Rare",
+	"Thai Rare Item",
+	"Ruby Ring",
+	"--------",
+	"Quality: +20% (augmented)",
+	"Block chance: 26%",
+	"Attacks per Second: 1.45 (augmented)",
+	"Reload Time: 0.75 sec",
+	"--------",
+	"Requires: Level 65, 118 Str, 56 Int (unmet)",
+	"--------",
+	"Sockets: S S",
+	"--------",
+	"Grants Skill: Level 14 Fireball",
+	"--------",
+	"+24% to Fire Resistance (implicit)",
+	"--------",
+	"Mirrored",
+	"Sanctified",
+}, "\n")
+assertEq(realPoe2En, expectedRealPoe2En, "Real PoE2 Thai clipboard quirks (ความหายาก, ZWSP, Requires, English implicit tag)")
+assertTrue(not realPoe2En:find("?", 1, true), "Translated Thai item must not contain '?'")
+
+local magicThaiItem = table.concat({
+	"ชนิดไอเทม: ไม้พลองวรยุทธ์",
+	"ความหายาก: เมจิก",
+	"อันทรงพลัง สุ่มไม้พลองวรยุทธ์ แห่งเปลวเพลิง",
+}, "\n")
+local magicEn = i18n.TranslateThaiItemToEnglish(magicThaiItem)
+assertEq(magicEn, "Item Class: Quarterstaves\nRarity: Magic\nRandom Quarterstaff", "Thai Magic item base type extraction")
+
 -- 8. Performance benchmark: simulate translating 10,000 passive tree stat lines (mixed matched + unmatched)
 local benchLines = {
 	"+10 to Strength",

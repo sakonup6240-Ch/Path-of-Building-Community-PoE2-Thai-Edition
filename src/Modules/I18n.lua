@@ -16,6 +16,7 @@ i18n = {
 	game = {},
 	reverseHeaders = {},
 	reverseNames = {},
+	reverseBaseItems = {},
 	statStaticEnToTh = {},
 	statStaticThToEn = {},
 	statDynamic = {},
@@ -75,6 +76,7 @@ function i18n.Load()
 	if rev then
 		i18n.reverseHeaders = rev.headers or {}
 		i18n.reverseNames = rev.names or {}
+		i18n.reverseBaseItems = rev.baseItems or {}
 	end
 
 	local stats = safeLoadTable("Data/Thai/StatTemplates")

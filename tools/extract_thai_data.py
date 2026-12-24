@@ -86,11 +86,12 @@ TARGET_DAT_TABLES = [
 ]
 
 # Official PoE2 Thai item clipboard labels -> Canonical English PoB2 labels
-# Includes exact GGG PoE2 client strings (ชนิดไอเทม, แรร์, เมจิก, เงื่อนไข, ค่าคุณภาพ, มีมลทิน) + common aliases
+# Includes exact GGG PoE2 clientstrings.datc64 strings + common aliases
 CORE_REVERSE_ITEM_HEADERS: Dict[str, str] = {
     # Item Class & Rarity headers
     "ชนิดไอเทม": "Item Class",
     "ประเภทไอเทม": "Item Class",
+    "ความหายาก": "Rarity",
     "ระดับความหายาก": "Rarity",
     "ปกติ": "Normal",
     "เมจิก": "Magic",
@@ -98,6 +99,7 @@ CORE_REVERSE_ITEM_HEADERS: Dict[str, str] = {
     "แรร์": "Rare",
     "หายาก": "Rare",
     "ยูนิค": "Unique",
+    "หิน": "Gem",
     "เจม": "Gem",
     "เงินตรา": "Currency",
     # Item Properties
@@ -105,14 +107,17 @@ CORE_REVERSE_ITEM_HEADERS: Dict[str, str] = {
     "คุณภาพ": "Quality",
     "ค่าเกราะ": "Armour",
     "เกราะ": "Armour",
+    "การหลบหลีก": "Evasion Rating",
     "อัตราการหลบหลีก": "Evasion Rating",
     "ค่าการหลบหลีก": "Evasion Rating",
     "หลบหลีก": "Evasion Rating",
     "โล่พลังงาน": "Energy Shield",
+    "โอกาสบล็อค": "Block chance",
     "โอกาสบล็อก": "Block chance",
     "โอกาสในการบล็อก": "Block chance",
     "ความเสียหายกายภาพ": "Physical Damage",
     "ความเสียหาย กายภาพ": "Physical Damage",
+    "กายภาพ - ความเสียหาย": "Physical Damage",
     "ความเสียหายธาตุ": "Elemental Damage",
     "ความเสียหาย ธาตุ": "Elemental Damage",
     "ความเสียหายไฟ": "Fire Damage",
@@ -127,10 +132,19 @@ CORE_REVERSE_ITEM_HEADERS: Dict[str, str] = {
     "โอกาสปะทะคริติคอล": "Critical Hit Chance",
     "การโจมตีต่อวินาที": "Attacks per Second",
     "จำนวนการโจมตีต่อวินาที": "Attacks per Second",
+    "จำนวนครั้งการโจมตีต่อวินาที": "Attacks per Second",
     "ระยะอาวุธ": "Weapon Range",
+    "ระยะของอาวุธ": "Weapon Range",
+    "พลังวิญญาณ": "Spirit",
     "วิญญาณ": "Spirit",
     "สปิริต": "Spirit",
+    "เวลารีโหลด": "Reload Time",
     "เวลาบรรจุกระสุน": "Reload Time",
+    "ช่องของขลัง": "Charm Slots",
+    "ระดับศิลานำทาง": "Waystone Tier",
+    "ด่านเลเวล": "Area Level",
+    "ขนาดกอง": "Stack Size",
+    "หมายเหตุ": "Note",
     # Requirements & Meta
     "เงื่อนไข": "Requirements",
     "ความต้องการ": "Requirements",
@@ -139,15 +153,24 @@ CORE_REVERSE_ITEM_HEADERS: Dict[str, str] = {
     "ความคล่องแคล่ว": "Dex",
     "ความฉลาด": "Int",
     "เลเวลไอเทม": "Item Level",
+    "ไอเทมเลเวล": "Item Level",
+    "รู": "Sockets",
     "รูเสียบ": "Sockets",
     "ช่องใส่": "Sockets",
     "มีมลทิน": "Corrupted",
     "มลทิน": "Corrupted",
+    "มีมลทินคู่": "Twice Corrupted",
+    "ถูกสะท้อน": "Mirrored",
     "สะท้อนเงา": "Mirrored",
     "ยังไม่ได้ตรวจสอบ": "Unidentified",
+    "ไม่สามารถเปลี่ยนแปลงได้": "Unmodifiable",
     "ไม่สามารถปรับแต่งได้": "Unmodifiable",
+    "พิสุทธิ์": "Sanctified",
+    "ผ่านการแยก": "Split",
+    "ไอเทมแตกร้าว": "Fractured Item",
     "มอบสกิล": "Grants Skill",
     "ให้สกิล": "Grants Skill",
+    "ให้ไอเทม": "Grants Item",
     "ต้องการ": "Requires",
     "ชาร์จ": "Charges",
     "ฟื้นฟู": "Recovers",
@@ -159,10 +182,13 @@ CORE_REVERSE_ITEM_HEADERS: Dict[str, str] = {
     "(เอนแชนต์)": "(enchant)",
     "(รูน)": "(rune)",
     "(แตกหัก)": "(fractured)",
+    "(แตกร้าว)": "(fractured)",
     "(คราฟต์)": "(crafted)",
     "(มลทิน)": "(mutated)",
     "(ลบหลู่)": "(desecrated)",
-    # Common Item Classes
+    "(สามานย์)": "(desecrated)",
+    "(สายสัมพันธ์)": "(bonded)",
+    # Common Item Classes (official itemclasses.datc64 + aliases)
     "กรงเล็บ": "Claws",
     "มีดสั้น": "Daggers",
     "ไม้กายสิทธิ์": "Wands",
@@ -173,14 +199,19 @@ CORE_REVERSE_ITEM_HEADERS: Dict[str, str] = {
     "กระบองมือเดียว": "One Hand Maces",
     "กระบองสองมือ": "Two Hand Maces",
     "คทา": "Sceptres",
+    "ไม้พลอง": "Staves",
     "ไม้เท้า": "Staves",
+    "ไม้พลองวรยุทธ์": "Quarterstaves",
     "พลองศึก": "Quarterstaves",
     "ธนู": "Bows",
     "หน้าไม้": "Crossbows",
     "หอก": "Spears",
     "ลูกตุ้มโซ่": "Flails",
+    "ซองธนู": "Quivers",
     "ซองลูกธนู": "Quivers",
     "โล่": "Shields",
+    "โล่สูง": "Tower Shields",
+    "ทาร์จ": "Targes",
     "โฟกัส": "Foci",
     "บัคเลอร์": "Bucklers",
     "หมวก": "Helmets",
@@ -190,14 +221,21 @@ CORE_REVERSE_ITEM_HEADERS: Dict[str, str] = {
     "เข็มขัด": "Belts",
     "สร้อยคอ": "Amulets",
     "แหวน": "Rings",
+    "ขวดยาพลังชีวิต": "Life Flasks",
     "ขวดยาชีวิต": "Life Flasks",
     "ขวดยามานา": "Mana Flasks",
+    "ของขลัง": "Charms",
     "เครื่องราง": "Charms",
     "จิวเวล": "Jewels",
     "รูน": "Socketable",
     "แกนวิญญาณ": "Soul Cores",
+    "ศิลานำทาง": "Waystones",
     "ศิลาเส้นทาง": "Waystones",
+    "แผ่นหิน": "Tablet",
+    "ลางบอกเหตุ": "Omen",
+    "หินสกิล": "Skill Gems",
     "เจมสกิล": "Skill Gems",
+    "หินเสริม": "Support Gems",
     "เจมเสริม": "Support Gems",
 }
 
@@ -341,8 +379,14 @@ def read_utf16le_zstr(blob: bytes, offset: int) -> Optional[str]:
 
 
 def clean_ggg_rich_text(text: str) -> str:
-    """Strip GGG rich-text formatting wrappers like <size:37>{บอลไฟ} and [Keyword|Display]."""
-    out = text
+    """Strip GGG rich-text formatting wrappers like <size:37>{บอลไฟ}, [Keyword|Display],
+    and invisible Thai word-break characters (U+200B/200C/200D) + NBSP."""
+    out = (
+        text.replace("\u200b", "")
+        .replace("\u200c", "")
+        .replace("\u200d", "")
+        .replace("\u00a0", " ")
+    )
     # Unwrap nested <tag>{content} -> content
     for _ in range(3):
         updated = re.sub(r"<[^>]+>\{([^}]*)\}", r"\1", out)
@@ -674,6 +718,8 @@ def write_lua_outputs(
     game_strings: Dict[str, str],
     reverse_names: Dict[str, str],
     stat_pairs: Sequence[Tuple[str, str]],
+    extra_rev_headers: Optional[Dict[str, str]] = None,
+    base_items: Optional[Dict[str, str]] = None,
 ) -> None:
     out_dir.mkdir(parents=True, exist_ok=True)
 
@@ -690,8 +736,11 @@ def write_lua_outputs(
     )
 
     # 2. ReverseNames.lua (TH -> EN exact lookup for Ctrl+C/V Thai items, chunked)
-    merged_rev_headers = dict(CORE_REVERSE_ITEM_HEADERS)
-    merged_rev_names = dict(reverse_names)
+    merged_rev_headers = dict(extra_rev_headers or {})
+    merged_rev_headers.update(CORE_REVERSE_ITEM_HEADERS)
+    merged_rev_names = dict(base_items or {})
+    for th_k, en_v in reverse_names.items():
+        merged_rev_names.setdefault(th_k, en_v)
     for en_k, th_v in game_strings.items():
         if th_v not in merged_rev_names:
             merged_rev_names[th_v] = en_k
@@ -699,19 +748,25 @@ def write_lua_outputs(
     rev_lines = [
         "-- Auto-generated by tools/extract_thai_data.py",
         "-- Official PoE2 Thai Reverse Lookup (TH -> EN for Ctrl+C/V item parsing)",
-        "local headers, names = {}, {}",
+        "local headers, names, baseItems = {}, {}, {}",
         ";(function()",
     ]
     for th_k, en_v in sorted(merged_rev_headers.items()):
         rev_lines.append(f"\theaders[{lua_quote(th_k)}] = {lua_quote(en_v)}")
     rev_lines.append("end)()")
+    base_item_pairs = sorted((base_items or {}).items())
+    for i in range(0, len(base_item_pairs), 2000):
+        rev_lines.append(";(function()")
+        for th_k, en_v in base_item_pairs[i : i + 2000]:
+            rev_lines.append(f"\tbaseItems[{lua_quote(th_k)}] = {lua_quote(en_v)}")
+        rev_lines.append("end)()")
     rev_name_items = sorted(merged_rev_names.items())
     for i in range(0, len(rev_name_items), 2000):
         rev_lines.append(";(function()")
         for th_k, en_v in rev_name_items[i : i + 2000]:
             rev_lines.append(f"\tnames[{lua_quote(th_k)}] = {lua_quote(en_v)}")
         rev_lines.append("end)()")
-    rev_lines.append("return { headers = headers, names = names }")
+    rev_lines.append("return { headers = headers, names = names, baseItems = baseItems }")
     (out_dir / "ReverseNames.lua").write_text("\n".join(rev_lines) + "\n", encoding="utf-8")
 
     # 3. StatTemplates.lua (Forward EN->TH and Reverse TH->EN stat rules, chunked)
@@ -816,6 +871,8 @@ def main() -> int:
 
     game_strings: Dict[str, str] = {}
     reverse_names: Dict[str, str] = {}
+    extra_rev_headers: Dict[str, str] = {}
+    base_items: Dict[str, str] = {}
     stat_pairs: List[Tuple[str, str]] = []
 
     extracted_root: Optional[Path] = None
@@ -845,6 +902,13 @@ def main() -> int:
                         pairs = parse_datc64_aligned_pairs(en_file, th_file)
                         print(f"[INFO] {th_file.name}: paired {len(pairs)} EN<->TH strings")
                         game_strings.update(pairs)
+                        if th_file.name == "itemclasses.datc64":
+                            for en_v, th_v in pairs.items():
+                                extra_rev_headers.setdefault(th_v, en_v)
+                        elif th_file.name == "baseitemtypes.datc64":
+                            for en_v, th_v in pairs.items():
+                                if len(th_v) >= 2 and "\n" not in th_v and len(en_v) <= 60:
+                                    base_items.setdefault(th_v, en_v)
 
         # 2. Parse .csd / stat_descriptions .txt files for EN <-> Thai templates
         # Prioritize core item & passive stat_descriptions over specific skill/monster files
@@ -879,7 +943,14 @@ def main() -> int:
                 game_strings.setdefault(k, v)
             reverse_names.update(web_rev)
 
-    write_lua_outputs(out_dir, game_strings, reverse_names, stat_pairs)
+    write_lua_outputs(
+        out_dir,
+        game_strings,
+        reverse_names,
+        stat_pairs,
+        extra_rev_headers=extra_rev_headers,
+        base_items=base_items,
+    )
     return 0
 
 

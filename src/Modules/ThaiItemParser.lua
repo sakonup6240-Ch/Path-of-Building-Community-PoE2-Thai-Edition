@@ -11,13 +11,27 @@ local s_gsub = string.gsub
 local ThaiItemParser = {}
 
 local AFFIX_TAG_MAP = {
+	-- Thai affix tags
 	["(ม็อดแฝง)"] = "(implicit)",
 	["(เอนแชนต์)"] = "(enchant)",
 	["(รูน)"] = "(rune)",
 	["(แตกหัก)"] = "(fractured)",
+	["(แตกร้าว)"] = "(fractured)",
 	["(คราฟต์)"] = "(crafted)",
 	["(มลทิน)"] = "(mutated)",
 	["(ลบหลู่)"] = "(desecrated)",
+	["(สามานย์)"] = "(desecrated)",
+	["(สายสัมพันธ์)"] = "(bonded)",
+	-- English affix tags (PoE2 Thai client often keeps these in English!)
+	["(implicit)"] = "(implicit)",
+	["(enchant)"] = "(enchant)",
+	["(rune)"] = "(rune)",
+	["(fractured)"] = "(fractured)",
+	["(crafted)"] = "(crafted)",
+	["(mutated)"] = "(mutated)",
+	["(desecrated)"] = "(desecrated)",
+	["(bonded)"] = "(bonded)",
+	["(scourged)"] = "(scourged)",
 }
 
 local VALUE_TAG_REPLACEMENTS = {
@@ -28,6 +42,17 @@ local VALUE_TAG_REPLACEMENTS = {
 	["%(เคออส%)"] = "(chaos)",
 	["%(กายภาพ%)"] = "(physical)",
 	["%(ไม่ตรงตามเงื่อนไข%)"] = "(unmet)",
+	["%(จากหิน%)"] = "(gem)",
+	["%(จากจิวเวล%)"] = "(jewel)",
+	["%s+วินาที$"] = " sec",
+	["%s+วิ$"] = " sec",
+}
+
+local REQUIRES_WORD_REPLACEMENTS = {
+	["เลเวล"] = "Level",
+	["ความแข็งแกร่ง"] = "Str",
+	["ความคล่องแคล่ว"] = "Dex",
+	["ความฉลาด"] = "Int",
 }
 
 local function trim(s)
@@ -53,11 +78,38 @@ local function translateValueTags(val)
 	return out
 end
 
+local function translateRequiresValue(val)
+	local out = translateValueTags(val)
+	for thWord, enWord in pairs(REQUIRES_WORD_REPLACEMENTS) do
+		out = s_gsub(out, thWord, enWord)
+	end
+	return out
+end
+
 local function lookupReverseName(thText, i18nRef)
 	if not thText or thText == "" then
 		return nil
 	end
-	return i18nRef.reverseNames[thText] or i18nRef.reverseHeaders[thText]
+	return (i18nRef.reverseBaseItems and i18nRef.reverseBaseItems[thText])
+		or i18nRef.reverseNames[thText]
+		or i18nRef.reverseHeaders[thText]
+end
+
+local function findMagicBaseItem(thTitle, i18nRef)
+	local bases = i18nRef.reverseBaseItems
+	if not bases then
+		return nil
+	end
+	local bestEn = nil
+	local bestLen = 0
+	for thBase, enBase in pairs(bases) do
+		local blen = #thBase
+		if blen > bestLen and thTitle:find(thBase, 1, true) then
+			bestLen = blen
+			bestEn = enBase
+		end
+	end
+	return bestEn
 end
 
 local function translateModLineToEnglish(line, i18nRef)
@@ -104,7 +156,7 @@ local function translateModLineToEnglish(line, i18nRef)
 	return trimmed
 end
 
-local function translateLine(line, sectionIdx, lineInSection, rarityEn, i18nRef)
+local function translateLine(line, sectionIdx, lineInSection, rarityEn, rarityLineIdx, i18nRef)
 	local trimmed = trim(line)
 	if trimmed == "" or trimmed == "--------" then
 		return trimmed
@@ -129,7 +181,7 @@ local function translateLine(line, sectionIdx, lineInSection, rarityEn, i18nRef)
 		end
 	end
 
-	-- Key: Value lines (e.g., "ประเภทไอเทม: แหวน", "ระดับความหายาก: หายาก", "คุณภาพ: +20%")
+	-- Key: Value lines (e.g., "ชนิดไอเทม: แหวน", "ความหายาก: แรร์", "ค่าคุณภาพ: +20%")
 	local key, val = s_match(trimmed, "^([^:]+):%s*(.+)$")
 	if key and val then
 		local kTrim = trim(key)
@@ -137,12 +189,24 @@ local function translateLine(line, sectionIdx, lineInSection, rarityEn, i18nRef)
 		local enKey = i18nRef.reverseHeaders[kTrim]
 		if enKey then
 			if enKey == "Grants Skill" then
-				-- e.g. "มอบสกิล: เลเวล 14 ลูกบอลไฟ" -> "Grants Skill: Level 14 Fireball"
-				local lvl, skillTh = s_match(vTrim, "^เลเวล%s+(%d+)%s+(.+)$")
-				if lvl and skillTh then
-					local skillEn = lookupReverseName(trim(skillTh), i18nRef) or trim(skillTh)
-					return "Grants Skill: Level " .. lvl .. " " .. skillEn
+				-- Official PoE2 Thai order: "ให้สกิล: บอลไฟ เลเวล 14" -> "Grants Skill: Level 14 Fireball"
+				local skillTh1, lvl1 = s_match(vTrim, "^(.+)%s+เลเวล%s+(%d+)$")
+				if skillTh1 and lvl1 then
+					local skillEn = lookupReverseName(trim(skillTh1), i18nRef) or trim(skillTh1)
+					return "Grants Skill: Level " .. lvl1 .. " " .. skillEn
 				end
+				-- Alternate order: "มอบสกิล: เลเวล 14 บอลไฟ" -> "Grants Skill: Level 14 Fireball"
+				local lvl2, skillTh2 = s_match(vTrim, "^เลเวล%s+(%d+)%s+(.+)$")
+				if lvl2 and skillTh2 then
+					local skillEn = lookupReverseName(trim(skillTh2), i18nRef) or trim(skillTh2)
+					return "Grants Skill: Level " .. lvl2 .. " " .. skillEn
+				end
+				local skillOnly = lookupReverseName(vTrim, i18nRef)
+				if skillOnly then
+					return "Grants Skill: " .. skillOnly
+				end
+			elseif enKey == "Requires" then
+				return "Requires: " .. translateRequiresValue(vTrim)
 			end
 			local enVal
 			if enKey == "Item Class" or enKey == "Rarity" then
@@ -171,10 +235,17 @@ local function translateLine(line, sectionIdx, lineInSection, rarityEn, i18nRef)
 				return "Superior " .. baseEn
 			end
 		end
-		-- For Rare item names (first title line after Rarity), preserve safe ASCII placeholder
-		-- if it contains Thai characters so Item.lua never turns the title into "????"
-		if rarityEn == "Rare" and lineInSection == 3 then
+		-- For Rare item names (title line immediately following Rarity: Rare),
+		-- replace random Thai rare name with safe ASCII placeholder
+		if rarityEn == "Rare" and rarityLineIdx and lineInSection == rarityLineIdx + 1 then
 			return "Thai Rare Item"
+		end
+		-- For Magic items (affixed Thai base item name), locate base type inside the title
+		if rarityEn == "Magic" and rarityLineIdx and lineInSection == rarityLineIdx + 1 then
+			local magicBase = findMagicBaseItem(trimmed, i18nRef)
+			if magicBase then
+				return magicBase
+			end
 		end
 	end
 
@@ -191,13 +262,21 @@ function ThaiItemParser.TranslateThaiItemToEnglish(raw, i18nRef)
 		return raw
 	end
 
-	-- Strip UTF-8 BOM and normalize line endings
-	local normalized = raw:gsub("^\239\187\191", ""):gsub("\r\n", "\n"):gsub("\r", "\n")
+	-- Strip UTF-8 BOM, invisible Thai ZWSP/ZWNJ/ZWJ, normalize NBSP & line endings
+	local normalized = raw
+		:gsub("^\239\187\191", "")
+		:gsub("\226\128\139", "")
+		:gsub("\226\128\140", "")
+		:gsub("\226\128\141", "")
+		:gsub("\194\160", " ")
+		:gsub("\r\n", "\n")
+		:gsub("\r", "\n")
 
 	local outLines = {}
 	local sectionIdx = 1
 	local lineInSection = 0
 	local rarityEn = nil
+	local rarityLineIdx = nil
 
 	for line in (normalized .. "\n"):gmatch("([^\n]*)\n") do
 		local trimmed = trim(line)
@@ -207,12 +286,13 @@ function ThaiItemParser.TranslateThaiItemToEnglish(raw, i18nRef)
 			lineInSection = 0
 		else
 			lineInSection = lineInSection + 1
-			local translated = translateLine(line, sectionIdx, lineInSection, rarityEn, i18nRef)
+			local translated = translateLine(line, sectionIdx, lineInSection, rarityEn, rarityLineIdx, i18nRef)
 			if translated ~= nil then
 				if sectionIdx == 1 then
 					local rVal = s_match(translated, "^Rarity:%s*(.+)$")
 					if rVal then
 						rarityEn = rVal
+						rarityLineIdx = lineInSection
 					end
 				end
 				t_insert(outLines, translated)

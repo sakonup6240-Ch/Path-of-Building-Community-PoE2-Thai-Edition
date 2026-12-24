@@ -322,8 +322,15 @@ function sanitiseText(text)
 	if not text then return nil end
 	-- Something something unicode support something grumble
 	-- Only do these replacements if a char from 128-255 or '<' is found first
-	return text:find("[\128-\255<]") and text
+	if not text:find("[\128-\255<]") then
+		return text
+	end
+	local out = text
 		:gsub("%b<>", "")
+		:gsub("\226\128\139", "") -- U+200B ZERO WIDTH SPACE
+		:gsub("\226\128\140", "") -- U+200C ZERO WIDTH NON-JOINER
+		:gsub("\226\128\141", "") -- U+200D ZERO WIDTH JOINER
+		:gsub("\194\160", " ")    -- U+00A0 NO-BREAK SPACE
 		:gsub("\226\128\144", "-") -- U+2010 HYPHEN
 		:gsub("\226\128\145", "-") -- U+2011 NON-BREAKING HYPHEN
 		:gsub("\226\128\146", "-") -- U+2012 FIGURE DASH
@@ -336,6 +343,11 @@ function sanitiseText(text)
 		:gsub("\195\182", "o") -- U+00F6 LATIN SMALL LETTER O WITH DIAERESIS
 		:gsub("\195\173", "i") -- U+00ED LATIN SMALL LETTER I WITH ACUTE
 		:gsub("\195\179", "o") -- U+00F3 LATIN SMALL LETTER O WITH ACUTE
+	-- Preserve valid UTF-8 (e.g., Thai) when Unicode renderer is enabled
+	if main and main.unicode then
+		return out
+	end
+	return out
 		-- single-byte: Windows-1252 and similar
 		:gsub("\150", "-") -- U+2013 EN DASH
 		:gsub("\151", "-") -- U+2014 EM DASH
@@ -343,7 +355,6 @@ function sanitiseText(text)
 		:gsub("\246", "o") -- U+00F6 LATIN SMALL LETTER O WITH DIAERESIS
 		-- unsupported
 		:gsub("[\128-\255]", "?")
-		or text
 end
 
 -- Convert int to 4 bytes string

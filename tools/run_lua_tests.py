@@ -39,6 +39,7 @@ def main() -> int:
     # 1. Syntax-check every new and modified Lua file in PathOfBuilding-PoE2
     files_to_check = [
         POB_DIR / "src" / "Launch.lua",
+        POB_DIR / "src" / "Modules" / "Common.lua",
         POB_DIR / "src" / "Modules" / "I18n.lua",
         POB_DIR / "src" / "Modules" / "ThaiItemParser.lua",
         POB_DIR / "src" / "Modules" / "Main.lua",
