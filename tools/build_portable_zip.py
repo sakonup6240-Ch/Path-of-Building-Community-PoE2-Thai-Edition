@@ -108,6 +108,25 @@ THAI_QUICKSTART_TXT = """=======================================================
 - สามารถคัดลอกโฟลเดอร์ Builds/ และไฟล์ Settings.xml เดิมไปวางในโฟลเดอร์เวอร์ชันใหม่ได้ทันที
 """
 
+RELEASE_NOTES_TEMPLATE = """## Path of Building Community (PoE2) — Thai Edition ({tag})
+
+เวอร์ชัน **Portable พร้อมใช้งานทันที** (ไม่ต้องติดตั้ง Python หรือโปรแกรมเสริมใดๆ)
+
+### วิธีใช้งาน (3 ขั้นตอน)
+1. ดาวน์โหลดไฟล์ **`PathOfBuilding-PoE2-Thai-Portable.zip`** ด้านล่าง
+2. **แตกไฟล์ (.zip)** ออกมาไว้ในโฟลเดอร์ที่ต้องการ (เช่น `D:\\PoB2-Thai\\`)
+3. ดับเบิลคลิก **`Path of Building-PoE2.exe`** เพื่อเริ่มใช้งานได้เลย
+   *(หาก Windows SmartScreen เตือน ให้กด **More info** → **Run anyway**)*
+
+### จุดเด่นของเวอร์ชันนี้
+- **ภาษาไทยครบทั้งเกม** — แปลจากไฟล์เกม Official Thai ของ Path of Exile 2 โดยตรง (สกิลทรี, สกิล, ไอเทม, ม็อด, UI)
+- **สลับภาษา `TH / EN` ได้ทันที** ที่ปุ่มมุมล่างซ้าย และ **กด `Alt` ค้าง** ขณะชี้ Tooltip เพื่อดูต้นฉบับภาษาอังกฤษ
+- **ค้นหาสกิลทรีและเจมได้ 2 ภาษา** (ไทย + อังกฤษ) ลื่นไหลไม่หน่วง
+- **ก๊อปปี้ไอเทมจากเกมภาษาไทย (`Ctrl+C` → `Ctrl+V`)** มาวางคำนวณในหน้า Items ได้เลย
+- **แชร์โค้ดบิลด์ (`pobb.in` / XML)** ร่วมกับเวอร์ชันภาษาอังกฤษได้ 100%
+- **ป้องกันการอัพเดททับภาษาไทย** — ปิด Auto-Update จากต้นฉบับให้เรียบร้อย (ถ้าอัพเดทเวอร์ชันใหม่ แค่ก๊อปปี้โฟลเดอร์ `Builds/` และ `Settings.xml` ย้ายมาได้เลย)
+"""
+
 
 def detect_base_version(pob_dir: Path) -> str:
     manifest = pob_dir / "manifest.xml"
@@ -276,6 +295,12 @@ def main(argv: Iterable[str] | None = None) -> int:
         default=None,
         help="Output ZIP path (default: <pob-dir>/dist/PathOfBuilding-PoE2-Thai-Portable.zip)",
     )
+    parser.add_argument(
+        "--notes-out",
+        type=Path,
+        default=None,
+        help="Optional path to write UTF-8 Thai GitHub Release notes markdown",
+    )
     args = parser.parse_args(list(argv) if argv is not None else None)
 
     pob_dir = args.pob_dir.resolve()
@@ -294,6 +319,12 @@ def main(argv: Iterable[str] | None = None) -> int:
         version=version,
         dll_dir=args.dll_dir.resolve() if args.dll_dir else None,
     )
+    if args.notes_out:
+        notes_path = args.notes_out.resolve()
+        notes_path.parent.mkdir(parents=True, exist_ok=True)
+        notes_text = RELEASE_NOTES_TEMPLATE.format(tag=f"v{version}")
+        notes_path.write_text(notes_text, encoding="utf-8", newline="\n")
+        print(f"[DONE] Wrote release notes: {notes_path}")
     size_mb = size_bytes / (1024 * 1024)
     print(f"[DONE] Built portable package: {output_zip}")
     print(f"       Version : {version}")

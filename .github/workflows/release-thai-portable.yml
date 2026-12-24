@@ -125,45 +125,20 @@ jobs:
           "title=$title" | Out-File -FilePath $env:GITHUB_OUTPUT -Append -Encoding utf8
           Write-Host "Tag: $tag | Version: $ver | Title: $title"
 
-      - name: Build Portable ZIP
+      - name: Build Portable ZIP and Release Notes
         shell: powershell
         run: |
           python tools/build_portable_zip.py `
             --dll-dir dist/thai-dll `
             --version "${{ steps.meta.outputs.version }}" `
-            --output dist/PathOfBuilding-PoE2-Thai-Portable.zip
+            --output dist/PathOfBuilding-PoE2-Thai-Portable.zip `
+            --notes-out dist/release-notes.md
 
       - name: Upload Portable ZIP workflow artifact
         uses: actions/upload-artifact@v7
         with:
           name: PathOfBuilding-PoE2-Thai-Portable-${{ steps.meta.outputs.tag }}
           path: dist/PathOfBuilding-PoE2-Thai-Portable.zip
-
-      - name: Generate Thai Release Notes
-        shell: powershell
-        run: |
-          $tag = "${{ steps.meta.outputs.tag }}"
-          $notes = @'
-## Path of Building Community (PoE2) — Thai Edition (__TAG__)
-
-เวอร์ชัน **Portable พร้อมใช้งานทันที** (ไม่ต้องติดตั้ง Python หรือโปรแกรมเสริมใดๆ)
-
-### วิธีใช้งาน (3 ขั้นตอน)
-1. ดาวน์โหลดไฟล์ **`PathOfBuilding-PoE2-Thai-Portable.zip`** ด้านล่าง
-2. **แตกไฟล์ (.zip)** ออกมาไว้ในโฟลเดอร์ที่ต้องการ (เช่น `D:\PoB2-Thai\`)
-3. ดับเบิลคลิก **`Path of Building-PoE2.exe`** เพื่อเริ่มใช้งานได้เลย
-   *(หาก Windows SmartScreen เตือน ให้กด **More info** → **Run anyway**)*
-
-### จุดเด่นของเวอร์ชันนี้
-- **ภาษาไทยครบทั้งเกม** — แปลจากไฟล์เกม Official Thai ของ Path of Exile 2 โดยตรง (สกิลทรี, สกิล, ไอเทม, ม็อด, UI)
-- **สลับภาษา `TH / EN` ได้ทันที** ที่ปุ่มมุมล่างซ้าย และ **กด `Alt` ค้าง** ขณะชี้ Tooltip เพื่อดูต้นฉบับภาษาอังกฤษ
-- **ค้นหาสกิลทรีและเจมได้ 2 ภาษา** (ไทย + อังกฤษ) ลื่นไหลไม่หน่วง
-- **ก๊อปปี้ไอเทมจากเกมภาษาไทย (`Ctrl+C` → `Ctrl+V`)** มาวางคำนวณในหน้า Items ได้เลย
-- **แชร์โค้ดบิลด์ (`pobb.in` / XML)** ร่วมกับเวอร์ชันภาษาอังกฤษได้ 100%
-- **ป้องกันการอัพเดททับภาษาไทย** — ปิด Auto-Update จากต้นฉบับให้เรียบร้อย (ถ้าอัพเดทเวอร์ชันใหม่ แค่ก๊อปปี้โฟลเดอร์ `Builds/` และ `Settings.xml` ย้ายมาได้เลย)
-'@
-          $notes = $notes.Replace('__TAG__', $tag)
-          [System.IO.File]::WriteAllText((Join-Path (Get-Location) "dist\release-notes.md"), $notes, [System.Text.UTF8Encoding]::new($false))
 
       - name: Publish GitHub Release
         shell: powershell
@@ -172,8 +147,11 @@ jobs:
           $title = "${{ steps.meta.outputs.title }}"
           $zip = "dist/PathOfBuilding-PoE2-Thai-Portable.zip"
           $notes = "dist/release-notes.md"
-          gh release view $tag 2>$null
-          if ($LASTEXITCODE -eq 0) {
+          $ErrorActionPreference = 'Continue'
+          gh release view $tag *> $null
+          $exists = ($LASTEXITCODE -eq 0)
+          $ErrorActionPreference = 'Stop'
+          if ($exists) {
             gh release edit $tag --title $title --notes-file $notes --latest
             gh release upload $tag $zip --clobber
           } else {
